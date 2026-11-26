@@ -126,6 +126,24 @@ PATCHES.push({
   ],
 })
 
+// Envanter araması: yeni sonuç yüklenirken _DataTable iskelet gösterip arama
+// kutusunu söküyor → yazarken odak kayboluyor. Önceki liste ekranda kalsın
+// (Medusa'nın promosyon / API anahtarı listelerindeki gibi keepPreviousData).
+PATCHES.push({
+  name: "InventoryListTable",
+  anchor: "var InventoryListTable = () => {",
+  replacements: [
+    [
+      'import { jsx as jsx5, jsxs } from "react/jsx-runtime";\nvar PAGE_SIZE = 20;\nvar InventoryListTable = () => {',
+      'import { jsx as jsx5, jsxs } from "react/jsx-runtime";\nimport { keepPreviousData as escayKeepPreviousData } from "@tanstack/react-query";\nvar PAGE_SIZE = 20;\nvar InventoryListTable = () => {',
+    ],
+    [
+      "  } = useInventoryItems({\n    ...searchParams\n  });",
+      "  } = useInventoryItems({\n    ...searchParams\n  }, { placeholderData: escayKeepPreviousData });",
+    ],
+  ],
+})
+
 const files = readdirSync(DIST).filter((f) => f.endsWith(".mjs"))
 for (const patch of PATCHES) {
   const file = files.find((f) => readFileSync(join(DIST, f), "utf8").includes(patch.anchor))
