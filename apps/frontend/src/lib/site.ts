@@ -1,13 +1,13 @@
 /**
  * Public site origin (canonical, sitemap, feed linkleri). Sunucu tarafında
  * runtime okunur — domain değişince rebuild gerekmez.
- * Dokploy frontend Environment: SITE_URL=https://market.esteacay.com
+ * Dokploy frontend Environment: SITE_URL=https://escay.co
  *
- * TODO(K8): nihai domain kararı (market.esteacay.com varsayımı).
+ * Mağaza alan adı escay.co (eski: market.esteacay.com).
  */
 
 /** Canonical host (www'suz). Build anında gömülür (next.config.ts de okur). */
-export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "market.esteacay.com")
+export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co")
   .trim()
   .replace(/^www\./, "")
 

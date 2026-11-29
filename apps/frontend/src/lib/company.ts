@@ -15,7 +15,7 @@ export const COMPANY = {
   hours: "Hafta içi 09.00–18.00",
   emailOps: "info@esteacay.com",
   emailKvkk: "info@esteacay.com",
-  site: "https://market.esteacay.com",
+  site: "https://escay.co",
   corporateSite: "https://escay.com.tr",
   instagram: "esteacay",
   instagramUrl: "https://www.instagram.com/esteacay/",

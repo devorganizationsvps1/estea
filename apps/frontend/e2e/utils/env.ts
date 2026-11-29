@@ -3,7 +3,7 @@
  */
 
 /** TODO(K8): nihai domain; lib/site.ts SITE_HOST ile aynı tutun. */
-const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "market.esteacay.com").replace(/^www\./, "")
+const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co").replace(/^www\./, "")
 const PROD_HOSTS = new Set([SITE_HOST, `www.${SITE_HOST}`, `api.${SITE_HOST.replace(/^market\./, "")}`, `api.${SITE_HOST}`])
 
 export function stagingFrontendUrl(): string {

@@ -4,7 +4,7 @@ import type { NextConfig } from "next"
  * Canonical host (www'suz). Build anında gömülür; lib/site.ts ile aynı varsayılan.
  * TODO(K8): nihai domain kararı.
  */
-const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "market.esteacay.com")
+const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co")
   .trim()
   .replace(/^www\./, "")
 

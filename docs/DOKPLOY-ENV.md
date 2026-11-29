@@ -167,7 +167,7 @@ NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=pk_…
 NEXT_PUBLIC_MEDUSA_REGION_ID=reg_…
 # Geçici adres: SITE_URL ≠ SITE_HOST olduğu için site noindex kalır (istenen).
 SITE_URL=http://<frontend>
-NEXT_PUBLIC_SITE_HOST=market.esteacay.com
+NEXT_PUBLIC_SITE_HOST=escay.co
 NEXT_PUBLIC_LANDING_URL=https://escay.com.tr
 COOKIE_SECURE=false
 NEXT_PUBLIC_VAT_RATE=1
@@ -214,7 +214,7 @@ ulaşamadığı her dakika "para çekildi, sipariş iptal" riskidir (Mareen #9).
    mali müşavir onayıyla. Not: `PAYTR_OID_PREFIX` dolu kaldıkça Paraşüt'te yalnız taslak açılır, e-belge kesilmez;
    gerçek kayıt ancak 7. adımda önek boşalınca başlar. Deploy sonrası
    `/health/revision` commit hash'i push edilenle aynı mı kontrol et.
-5. frontend: `SITE_URL=https://market.esteacay.com`, `MEDUSA_BACKEND_URL=https://api.esteacay.com`, `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
+5. frontend: `SITE_URL=https://escay.co`, `MEDUSA_BACKEND_URL=https://api.esteacay.com`, `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
 6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://esteacay.com` → rebuild.
 7. **Canlı PayTR (ayrı adım, kimlikler girilince):** `PAYTR_MERCHANT_*` canlı değerler, `PAYTR_OID_PREFIX=` (boş),
    `PAYTR_TEST_MODE=0`, `PAYTR_MOCK` satırını sil. Üçü birlikte değişir; boot'taki env doğrulaması

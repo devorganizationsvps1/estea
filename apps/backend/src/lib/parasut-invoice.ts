@@ -214,14 +214,14 @@ export function buildParasutInternetSale(
   const rawUrl = (
     process.env.PARASUT_INTERNET_SALE_URL ||
     process.env.STOREFRONT_URL ||
-    "https://market.esteacay.com"
+    "https://escay.co"
   ).replace(/\/$/, "")
   let url = rawUrl
   try {
     const u = new URL(rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`)
     url = `${u.protocol}//${u.host}`
   } catch {
-    url = "https://market.esteacay.com"
+    url = "https://escay.co"
   }
   if (opts.bankTransfer) {
     return {

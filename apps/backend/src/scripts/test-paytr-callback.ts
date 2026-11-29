@@ -46,7 +46,7 @@ import {
 import { carrierTestMode, isCarrierConfigured } from "../modules/carrier/registry"
 
 const BACKEND = (process.env.MEDUSA_BACKEND_URL || "http://localhost:9000").replace(/\/$/, "")
-const PROD_HOSTS = ["api.esteacay.com", "market.esteacay.com", "www.market.esteacay.com"]
+const PROD_HOSTS = ["api.esteacay.com", "escay.co", "www.escay.co", "market.esteacay.com", "www.market.esteacay.com"]
 const PAYTR_PROVIDER_ID = "pp_paytr_paytr"
 const PAID = new Set(["completed", "authorized", "partially_authorized", "partially_captured"])
 

@@ -58,7 +58,7 @@ function assertStrongSecrets(): void {
   }
   if (!storefrontHost || ["localhost", "127.0.0.1", "0.0.0.0", "::1"].includes(storefrontHost)) {
     throw new Error(
-      "STOREFRONT_URL tanımsız ya da yerel adres; mail linkleri müşteriye çalışmayan adresle gider. Ör. STOREFRONT_URL=https://market.esteacay.com"
+      "STOREFRONT_URL tanımsız ya da yerel adres; mail linkleri müşteriye çalışmayan adresle gider. Ör. STOREFRONT_URL=https://escay.co"
     )
   }
 }

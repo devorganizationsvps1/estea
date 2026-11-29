@@ -3,6 +3,8 @@
  */
 
 const PROD_HOSTS = new Set([
+  "escay.co",
+  "www.escay.co",
   "market.esteacay.com",
   "www.market.esteacay.com",
   "api.esteacay.com",
