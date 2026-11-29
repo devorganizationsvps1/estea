@@ -16,7 +16,7 @@ export const COMPANY = {
   emailOps: "info@esteacay.com",
   emailKvkk: "info@esteacay.com",
   site: "https://market.esteacay.com",
-  corporateSite: "https://esteacay.com",
+  corporateSite: "https://escay.com.tr",
   instagram: "esteacay",
   instagramUrl: "https://www.instagram.com/esteacay/",
   facebookUrl: "https://www.facebook.com/esteacay/",

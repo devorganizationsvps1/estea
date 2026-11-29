@@ -14,8 +14,13 @@
 /* —— Hero slider: tam genişlik fotoğraf, solda metin, yanlarda oklar, altta noktalar —— */
 .hero-slider {
   position: relative;
-  /* Bannerlar 16:9 çizildi; alan da 16:9 olunca fotoğraf kırpılmadan tam görünür. */
+  /* Bannerlar 16:9 çizildi; alan da 16:9 kalır, fotoğraf kırpılmaz. Dikeyde kısa dursun diye
+     tam genişlik yerine header'la aynı içerik genişliğine oturur. Telefonda tam genişlik 2:3 aşağıda. */
   aspect-ratio: 16 / 9;
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: calc(var(--page-max) - 2 * var(--page-gutter));
+  margin: clamp(1rem, 2vw, 1.5rem) auto 0;
+  border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--color-ink);
   color: var(--color-white);
@@ -425,6 +430,10 @@ a.home-services__item:hover strong {
   /* Mobil bannerlar 2:3; alan da 2:3 olunca görsel kırpılmadan tam görünür. */
   .hero-slider {
     aspect-ratio: 2 / 3;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
   }
 
   .hero-slider__scrim {

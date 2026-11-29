@@ -472,7 +472,7 @@ function SiteHeaderBarContent({
               ))}
               <li>
                 <a href={LANDING_LINKS.home} className="site-header__corp-site">
-                  esteacay.com
+                  escay.com.tr
                 </a>
               </li>
             </ul>
@@ -521,7 +521,7 @@ function SiteHeaderBarContent({
                   {l.label}
                 </a>
               ))}
-              <a href={LANDING_LINKS.home}>Kurumsal site (esteacay.com)</a>
+              <a href={LANDING_LINKS.home}>Kurumsal site (escay.com.tr)</a>
               <Link href="/order-tracking">Sipariş takibi</Link>
               {isLoggedIn ? (
                 <Link href="/hesabim">Hesabım</Link>
