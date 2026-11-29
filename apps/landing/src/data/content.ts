@@ -308,7 +308,7 @@ export const faq = {
     },
     {
       q: 'Nereden satın alabilirim?',
-      a: 'Tüm harmanlar market.esteacay.com üzerinden Türkiye’nin her yerine kargoyla gönderilir. Toptan ve kurumsal siparişler için bize telefonla ulaşabilirsiniz.',
+      a: 'Tüm harmanlar escay.co üzerinden Türkiye’nin her yerine kargoyla gönderilir. Toptan ve kurumsal siparişler için bize telefonla ulaşabilirsiniz.',
     },
   ] as const,
 }

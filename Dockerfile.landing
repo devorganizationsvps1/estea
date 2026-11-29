@@ -25,7 +25,7 @@ COPY apps/landing ./apps/landing
 COPY shared/media ./shared/media
 # Build anında gömülür: mağaza linkleri ("Çaylarımız"). Domain gelince değiştir → rebuild.
 # Dönem A varsayılanı: mağazanın geçici adresi. Domain gelince Dokploy build argümanıyla ezilir (docs/DOKPLOY-ENV.md).
-ARG NEXT_PUBLIC_SHOP_URL=http://187.77.69.91:3025
+ARG NEXT_PUBLIC_SHOP_URL=https://escay.co
 ENV NEXT_PUBLIC_SHOP_URL=$NEXT_PUBLIC_SHOP_URL
 ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
