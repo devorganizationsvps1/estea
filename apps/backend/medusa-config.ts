@@ -65,6 +65,12 @@ function assertStrongSecrets(): void {
 
 assertStrongSecrets()
 
+/** "/yonetim-x7k" biçimine getirir; boşsa Medusa varsayılanı /app. */
+function adminPath(): `/${string}` {
+  const raw = (process.env.MEDUSA_ADMIN_PATH ?? "").trim().replace(/^\/+|\/+$/g, "")
+  return raw ? `/${raw}` : "/app"
+}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -108,6 +114,9 @@ module.exports = defineConfig({
   },
   admin: {
     disable: process.env.DISABLE_MEDUSA_ADMIN === "true",
+    // Panel yolu. Build'e gömülür (Dockerfile ARG MEDUSA_ADMIN_PATH, runtime'a da aynısı taşınır);
+    // tahmin edilmesin diye prod'da gizli bir yol verilir, değer repoya yazılmaz.
+    path: adminPath(),
     storefrontUrl: process.env.STOREFRONT_URL || "http://localhost:3025",
   },
   modules: [

@@ -30,10 +30,12 @@ export default async function passwordResetHandler({
     if (data.actor_type === "customer") {
       urlPrefix = configModule.admin?.storefrontUrl || storefrontUrl
     } else {
-      const backendUrl =
+      // Admin aynı origin'den servis edilir (backendUrl "/"); mailde mutlak adres gerekir.
+      const backendUrl = (
         configModule.admin?.backendUrl && configModule.admin.backendUrl !== "/"
           ? configModule.admin.backendUrl
-          : "http://localhost:9000"
+          : process.env.ADMIN_PUBLIC_URL || process.env.MEDUSA_BACKEND_PUBLIC_URL || "http://localhost:9000"
+      ).replace(/\/$/, "")
       const adminPath = configModule.admin?.path ?? "/app"
       urlPrefix = `${backendUrl}${adminPath}`
     }

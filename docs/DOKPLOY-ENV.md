@@ -11,13 +11,22 @@ Aşağıda `<backend>`, `<frontend>`, `<landing>` = üretilen hostname (ör. `es
 
 | Servis | Docker File | Port | Build args (her deploy) |
 |---|---|---|---|
-| backend | `Dockerfile.backend` | 9000 | `GIT_COMMIT`, `CACHE_BUST`, `BUILD_TIMESTAMP` |
+| backend | `Dockerfile.backend` | 9000 | `GIT_COMMIT`, `CACHE_BUST`, `BUILD_TIMESTAMP`, `MEDUSA_ADMIN_PATH` |
 | frontend | `Dockerfile.storefront` | 3025 | aynı + tüm `NEXT_PUBLIC_*` + `MEDUSA_BACKEND_URL` |
 | landing | `Dockerfile.landing` | 3020 | aynı + `NEXT_PUBLIC_SHOP_URL` |
 | postgres | Database → PostgreSQL 17 | iç | — |
 | redis | Database → Redis 7 | iç | — |
 
 Build Path `/`, Docker Context `.` hepsinde.
+
+**Admin paneli escay.co altında, gizli yolda.** Panel backend'de servis edilir; yolu `MEDUSA_ADMIN_PATH`
+(yalnız Build-time Argument, ör. `/yonetim-<rastgele>`; boşsa `/app`) belirler ve build'e gömülür,
+değiştirince rebuild. Repoya yazılmaz. Backend Domains'e `escay.co` için üç kayıt (port 9000, HTTPS,
+Strip Path kapalı): `<MEDUSA_ADMIN_PATH>`, `/admin`, `/auth`. Frontend'in `escay.co` kaydı `/`'da kalır;
+Traefik uzun yolu öne alır. `ADMIN_CORS` ve `AUTH_CORS`'a `https://escay.co` eklenir. Admin şifre
+sıfırlama maili `ADMIN_PUBLIC_URL` (ör. `https://escay.co`) + panel yolunu kullanır; boşsa
+`MEDUSA_BACKEND_PUBLIC_URL`. Gizli yol tek başına güvenlik değildir: güçlü şifre şart, `/admin` API'si
+oturumsuz zaten 401 döner.
 
 **Watch Paths** (Advanced → otomatik deploy hangi dosyalarda tetiklensin; yanlışsa push deploy başlatmaz):
 

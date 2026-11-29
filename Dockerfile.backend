@@ -39,6 +39,10 @@ RUN printf 'commit=%s\ncache_bust=%s\nbuilt=%s\nrevision=%s@%s\n' \
     "$GIT_COMMIT" "$CACHE_BUST" "$BUILD_TIMESTAMP" "$GIT_COMMIT" "$BUILD_TIMESTAMP" \
     > .build-meta && \
     echo "backend build ${GIT_COMMIT}@${BUILD_TIMESTAMP} (cache_bust=${CACHE_BUST})"
+# Admin panel yolu build'e gömülür (vite base); runner'a da aynısı geçer, yoksa sunucu
+# paneli başka yoldan servis eder. Dokploy: yalnız Build-time Argument olarak ver.
+ARG MEDUSA_ADMIN_PATH=
+ENV MEDUSA_ADMIN_PATH=$MEDUSA_ADMIN_PATH
 RUN npm run build && node scripts/compile-exec-scripts.mjs
 
 FROM node:22-bookworm-slim AS runner
@@ -53,6 +57,8 @@ ENV GIT_COMMIT=$GIT_COMMIT
 ENV CACHE_BUST=$CACHE_BUST
 ENV BUILD_TIMESTAMP=$BUILD_TIMESTAMP
 ENV SOURCE_REVISION="${GIT_COMMIT}@${BUILD_TIMESTAMP}"
+ARG MEDUSA_ADMIN_PATH=
+ENV MEDUSA_ADMIN_PATH=$MEDUSA_ADMIN_PATH
 
 COPY --from=builder /app/.medusa/server ./
 # Reuse pruned node_modules (do NOT npm ci in runner)
