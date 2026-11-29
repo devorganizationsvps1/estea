@@ -5,7 +5,7 @@ import { DevLanLinks } from '@/components/layout/DevLanLinks'
 import './globals.css'
 
 /** Paylaşım önizlemelerinin mutlak adresi; geçici Dokploy adresinde build argümanıyla verilir. */
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://esteacay.com').replace(/\/+$/, '')
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://escay.com.tr').replace(/\/+$/, '')
 
 /** Hero.tsx'teki isConstrainedConnection ile aynı kural. */
 const LITE_SCRIPT =

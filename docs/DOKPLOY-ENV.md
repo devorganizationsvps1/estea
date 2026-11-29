@@ -191,7 +191,7 @@ Takip ID'leri boşken hiçbir script yüklenmez; CookieYes banner'ı da çıkmaz
 
 ```
 NEXT_PUBLIC_SHOP_URL=https://escay.co      (Build-time Argument da; Dockerfile varsayılanı da bu)
-NEXT_PUBLIC_SITE_URL=http://<landing>      (Build-time Argument; boşsa https://esteacay.com, paylaşım önizlemeleri için)
+NEXT_PUBLIC_SITE_URL=http://<landing>      (Build-time Argument; boşsa https://escay.com.tr, paylaşım önizlemeleri için)
 ```
 
 ## Dönem B'ye geçiş (domain + TLS)
@@ -215,7 +215,7 @@ ulaşamadığı her dakika "para çekildi, sipariş iptal" riskidir (Mareen #9).
    gerçek kayıt ancak 7. adımda önek boşalınca başlar. Deploy sonrası
    `/health/revision` commit hash'i push edilenle aynı mı kontrol et.
 5. frontend: `SITE_URL=https://escay.co`, `MEDUSA_BACKEND_URL=https://api.esteacay.com`, `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
-6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://esteacay.com` → rebuild.
+6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://escay.com.tr` → rebuild.
 7. **Canlı PayTR (ayrı adım, kimlikler girilince):** `PAYTR_MERCHANT_*` canlı değerler, `PAYTR_OID_PREFIX=` (boş),
    `PAYTR_TEST_MODE=0`, `PAYTR_MOCK` satırını sil. Üçü birlikte değişir; boot'taki env doğrulaması
    (`src/modules/paytr/env-guard.ts`) `TEST_MODE=0 + önek dolu`, `TEST_MODE tanımsız` ya da `mock açık`
