@@ -246,6 +246,7 @@ const ReturnsPage = () => {
 
 export const config = defineRouteConfig({
   label: "İadeler",
+  rank: 2,
   icon: ArrowUturnLeft,
 })
 

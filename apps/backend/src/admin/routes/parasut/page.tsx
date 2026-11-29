@@ -202,6 +202,6 @@ const ParasutPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Paraşüt", icon: DocumentText })
+export const config = defineRouteConfig({ label: "Paraşüt", icon: DocumentText, rank: 99 })
 
 export default ParasutPage

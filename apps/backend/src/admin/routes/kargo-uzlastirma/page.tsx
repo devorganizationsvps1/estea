@@ -177,6 +177,6 @@ const ReconcilePage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Kargo uzlaştırma", icon: ArrowPath })
+export const config = defineRouteConfig({ label: "Kargo uzlaştırma", icon: ArrowPath, rank: 3 })
 
 export default ReconcilePage

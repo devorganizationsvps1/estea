@@ -301,6 +301,7 @@ const ExchangesPage = () => {
 
 export const config = defineRouteConfig({
   label: "Değişimler",
+  rank: 1,
   icon: ArrowPath,
 })
 

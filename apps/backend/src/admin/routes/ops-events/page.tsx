@@ -196,6 +196,7 @@ const OpsEventsPage = () => {
 
 export const config = defineRouteConfig({
   label: "Olay kaydı",
+  rank: 4,
   icon: BellAlert,
 })
 
