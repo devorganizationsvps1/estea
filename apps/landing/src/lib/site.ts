@@ -1,3 +1,13 @@
+/** Canonical host (www'suz). Takip script'leri yalnız burada yüklenir. */
+export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || 'escay.com.tr')
+  .trim()
+  .replace(/^www\./, '')
+
+/** Tarayıcı tarafı: canlı domain mi. */
+export function isProductionHostname(hostname: string): boolean {
+  return hostname === SITE_HOST || hostname === `www.${SITE_HOST}`
+}
+
 /** Boş string de yedeğe düşer: Dokploy build argümanı boş gelince linkler landing'in kendi yoluna gidiyordu. */
 export const shopUrl = (process.env.NEXT_PUBLIC_SHOP_URL || 'http://localhost:3025').replace(/\/+$/, '')
 

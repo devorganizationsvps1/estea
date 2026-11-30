@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@estea/ui/fonts'
+import { Analytics } from '@/components/Analytics'
 import { DevLanLinks } from '@/components/layout/DevLanLinks'
 import './globals.css'
 
@@ -17,6 +18,10 @@ export const metadata: Metadata = {
   description:
     "Karadeniz'in yüksek rakımlı bahçelerinden, katkısız harmanlanan çay. Her yudumda Karadeniz.",
   icons: { icon: '/favicon.svg' },
+  // Search Console — escay.com.tr
+  verification: {
+    google: 'PpyBdMAc9Z4Uk4cEvgYEG3GDtmv0saWDE3UrVeEZknA',
+  },
   openGraph: {
     title: 'Esçay — Yapraktan bardağa, gerçek çay',
     description: "Karadeniz'in yüksek bahçelerinden, katkısız harmanlanan çay.",
@@ -37,6 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
         </noscript>
         {children}
+        <Analytics />
         {process.env.NODE_ENV === 'development' && <DevLanLinks />}
       </body>
     </html>

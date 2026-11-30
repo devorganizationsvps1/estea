@@ -13,7 +13,7 @@ Aşağıda `<backend>`, `<frontend>`, `<landing>` = üretilen hostname (ör. `es
 |---|---|---|---|
 | backend | `Dockerfile.backend` | 9000 | `GIT_COMMIT`, `CACHE_BUST`, `BUILD_TIMESTAMP`, `MEDUSA_ADMIN_PATH` |
 | frontend | `Dockerfile.storefront` | 3025 | aynı + tüm `NEXT_PUBLIC_*` + `MEDUSA_BACKEND_URL` |
-| landing | `Dockerfile.landing` | 3020 | aynı + `NEXT_PUBLIC_SHOP_URL` |
+| landing | `Dockerfile.landing` | 3020 | aynı + `NEXT_PUBLIC_SHOP_URL` + `NEXT_PUBLIC_GA4_ID` |
 | postgres | Database → PostgreSQL 17 | iç | — |
 | redis | Database → Redis 7 | iç | — |
 
@@ -182,7 +182,8 @@ COOKIE_SECURE=false
 NEXT_PUBLIC_VAT_RATE=1
 NEXT_PUBLIC_S3_FILE_URL=
 NEXT_PUBLIC_COOKIEYES_ID=
-NEXT_PUBLIC_GA4_ID=
+# Mağaza GA4 (escay.co stream). CookieYes ID boşken Analytics yüklenmez.
+NEXT_PUBLIC_GA4_ID=G-6V9KS7322D
 NEXT_PUBLIC_GOOGLE_ADS_ID=
 NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL=
 NEXT_PUBLIC_META_PIXEL_ID=
@@ -201,6 +202,10 @@ Takip ID'leri boşken hiçbir script yüklenmez; CookieYes banner'ı da çıkmaz
 ```
 NEXT_PUBLIC_SHOP_URL=https://escay.co      (Build-time Argument da; Dockerfile varsayılanı da bu)
 NEXT_PUBLIC_SITE_URL=http://<landing>      (Build-time Argument; boşsa https://escay.com.tr, paylaşım önizlemeleri için)
+# GA4 kurumsal akış (escay.com.tr). Build-time Argument — boşsa Analytics kapalı.
+# Canlı domain gelince: NEXT_PUBLIC_GA4_ID=G-MNYHMB9YRK + NEXT_PUBLIC_SITE_HOST=escay.com.tr
+NEXT_PUBLIC_GA4_ID=
+NEXT_PUBLIC_SITE_HOST=escay.com.tr
 ```
 
 ## Dönem B'ye geçiş (domain + TLS)
@@ -224,7 +229,7 @@ ulaşamadığı her dakika "para çekildi, sipariş iptal" riskidir (Mareen #9).
    gerçek kayıt ancak 7. adımda önek boşalınca başlar. Deploy sonrası
    `/health/revision` commit hash'i push edilenle aynı mı kontrol et.
 5. frontend: `SITE_URL=https://escay.co`, `MEDUSA_BACKEND_URL=https://api.esteacay.com`, `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
-6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://escay.com.tr` → rebuild.
+6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://escay.com.tr`, `NEXT_PUBLIC_GA4_ID=G-MNYHMB9YRK` → rebuild. GA4 panelinde "tarayıcı geçmişi değişimlerinde sayfa görüntüleme" kapalı kalsın (biz zaten `page_view` atıyoruz).
 7. **Canlı PayTR (ayrı adım, kimlikler girilince):** `PAYTR_MERCHANT_*` canlı değerler, `PAYTR_OID_PREFIX=` (boş),
    `PAYTR_TEST_MODE=0`, `PAYTR_MOCK` satırını sil. Üçü birlikte değişir; boot'taki env doğrulaması
    (`src/modules/paytr/env-guard.ts`) `TEST_MODE=0 + önek dolu`, `TEST_MODE tanımsız` ya da `mock açık`

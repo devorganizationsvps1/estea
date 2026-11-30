@@ -29,6 +29,11 @@ ARG NEXT_PUBLIC_SHOP_URL=https://escay.co
 ENV NEXT_PUBLIC_SHOP_URL=$NEXT_PUBLIC_SHOP_URL
 ARG NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+# Kurumsal GA4 (escay.com.tr stream). Boşsa Analytics yüklenmez.
+ARG NEXT_PUBLIC_GA4_ID=
+ENV NEXT_PUBLIC_GA4_ID=$NEXT_PUBLIC_GA4_ID
+ARG NEXT_PUBLIC_SITE_HOST=escay.com.tr
+ENV NEXT_PUBLIC_SITE_HOST=$NEXT_PUBLIC_SITE_HOST
 ENV NEXT_TELEMETRY_DISABLED=1
 # Sıkıştırılmış görseller build'ler arasında saklanır; yalnız değişen fotoğraf yeniden işlenir.
 RUN --mount=type=cache,target=/media-cache,id=escay-media-landing \
