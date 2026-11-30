@@ -4,7 +4,9 @@ import Script from "next/script"
 // Aileler globals.css :root'ta --font-* değişkenleriyle tanımlı.
 import "@/lib/fonts"
 import { Analytics } from "@/components/Analytics"
+import { Gtm } from "@/components/Gtm"
 import { BackToTop } from "@/components/BackToTop"
+import { GTM_ID } from "@/lib/gtm"
 import RevealInit from "@/components/brand/RevealInit"
 import { FavoritesProvider } from "@/components/FavoritesProvider"
 import { OmnisendSnippet } from "@/components/OmnisendSnippet"
@@ -29,6 +31,10 @@ export const metadata: Metadata = {
   },
   description:
     "Karadeniz'in yüksek bahçelerinden, katkısız harmanlanan çay. Siyah çay, yeşil çay, bitki çayları ve harmanlar.",
+  // Merchant Center / Search Console — escay.co
+  verification: {
+    google: "AboaZFMfwYYeRar2lRWHml5u8DYheIlWs7U_EzJhx_w",
+  },
   // Omnisend mağaza doğrulaması
   ...(process.env.NEXT_PUBLIC_OMNISEND_BRAND_ID
     ? {
@@ -68,6 +74,17 @@ export default async function RootLayout({
             strategy="afterInteractive"
           />
         ) : null}
+        {GTM_ID ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height={0}
+              width={0}
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
         <FavoritesProvider isLoggedIn={isLoggedIn}>
           <div className="site-chrome">
             <div className="site-top">
@@ -79,6 +96,7 @@ export default async function RootLayout({
           <BackToTop />
           <RevealInit />
           <OmnisendSnippet />
+          <Gtm />
           <Analytics />
         </FavoritesProvider>
       </body>

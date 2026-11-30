@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import '@estea/ui/fonts'
 import { Analytics } from '@/components/Analytics'
+import { Gtm } from '@/components/Gtm'
+import { GTM_ID } from '@/lib/gtm'
 import { DevLanLinks } from '@/components/layout/DevLanLinks'
 import './globals.css'
 
@@ -41,7 +43,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <noscript>
           <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
         </noscript>
+        {GTM_ID ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height={0}
+              width={0}
+              style={{ display: 'none', visibility: 'hidden' }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
         {children}
+        <Gtm />
         <Analytics />
         {process.env.NODE_ENV === 'development' && <DevLanLinks />}
       </body>

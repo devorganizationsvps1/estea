@@ -29,6 +29,7 @@ type LineItemLike = {
 
 declare global {
   interface Window {
+    dataLayer?: unknown[]
     gtag?: (...args: unknown[]) => void
     fbq?: (...args: unknown[]) => void
   }
@@ -81,12 +82,16 @@ function send(
 ) {
   if (typeof window === "undefined" || !items.length) return
   const total = extra.value ?? value(items)
-  window.gtag?.("event", gaEvent, {
+  const gaPayload = {
     currency: "TRY",
     value: total,
     items: gaItems(items),
     ...(extra.transactionId ? { transaction_id: extra.transactionId } : {}),
-  })
+  }
+  // GTM dinleyicileri için dataLayer (ortak container); gtag varsa o da (doğrudan GA4 yedek).
+  window.dataLayer = window.dataLayer || []
+  window.dataLayer.push({ event: gaEvent, ecommerce: gaPayload })
+  window.gtag?.("event", gaEvent, gaPayload)
   window.fbq?.(
     "track",
     pixelEvent,
@@ -141,7 +146,7 @@ export function trackPurchase(order: {
   } catch {
     /* ignore */
   }
-  if (!window.gtag && !window.fbq) return false
+  if (!window.gtag && !window.fbq && !document.getElementById("gtm-js")) return false
   try {
     sessionStorage.setItem(key, "1")
   } catch {
@@ -153,6 +158,14 @@ export function trackPurchase(order: {
     value: order.total,
   })
   if (GOOGLE_ADS_PURCHASE_SEND_TO) {
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({
+      event: "conversion",
+      send_to: GOOGLE_ADS_PURCHASE_SEND_TO,
+      value: order.total,
+      currency: "TRY",
+      transaction_id: order.id,
+    })
     window.gtag?.("event", "conversion", {
       send_to: GOOGLE_ADS_PURCHASE_SEND_TO,
       value: order.total,

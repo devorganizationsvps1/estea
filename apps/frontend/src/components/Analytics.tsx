@@ -2,16 +2,18 @@
 
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
-import { onConsentChange, readConsent, type Consent } from "@/lib/consent"
+import { COOKIEYES_SITE_ID, onConsentChange, readConsent, type Consent } from "@/lib/consent"
+import { GTM_ID } from "@/lib/gtm"
 import { isProductionHostname } from "@/lib/site"
 import { maskPath, maskUrl, trackerPolicy } from "@/lib/tracking-privacy"
 
 // TODO(K7): Es Çay adına açılan hesapların ID'leri (Dokploy: Environment + Build-time Arguments).
-// Boş bırakılan servis yüklenmez.
+// Boş bırakılan servis yüklenmez. GTM açıksa GA4/Ads gtag buradan yüklenmez (çift sayım yok).
 const GA4_ID = (process.env.NEXT_PUBLIC_GA4_ID || "").trim()
 const GOOGLE_ADS_ID = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "").trim()
 const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim()
 const CLARITY_ID = (process.env.NEXT_PUBLIC_CLARITY_ID || "").trim()
+const USE_DIRECT_GTAG = !GTM_ID
 
 /** Staging / IP / localhost verisi canlı GA / Pixel'e karışmasın. */
 function isProductionHost() {
@@ -28,7 +30,7 @@ function addScript(id: string, src: string) {
 }
 
 function ensureGtag() {
-  if (window.gtag) return
+  if (!USE_DIRECT_GTAG || window.gtag) return
   if (!GA4_ID && !GOOGLE_ADS_ID) return
   const w = window as unknown as { dataLayer: unknown[] }
   w.dataLayer = w.dataLayer || []
@@ -73,7 +75,7 @@ let pixelRevoked = false
 
 function loadAnalytics() {
   const policy = trackerPolicy(currentHref())
-  if (GA4_ID && !ga4Configured) {
+  if (USE_DIRECT_GTAG && GA4_ID && !ga4Configured) {
     ensureGtag()
     ga4Configured = true
     window.gtag?.("config", GA4_ID, gaLocation())
@@ -96,7 +98,7 @@ function loadAnalytics() {
 
 function loadMarketing() {
   const policy = trackerPolicy(currentHref())
-  if (GOOGLE_ADS_ID && !adsConfigured) {
+  if (USE_DIRECT_GTAG && GOOGLE_ADS_ID && !adsConfigured) {
     ensureGtag()
     adsConfigured = true
     window.gtag?.("config", GOOGLE_ADS_ID, gaLocation())
@@ -146,14 +148,18 @@ function guardNavigation() {
 }
 
 function apply(consent: Consent | null) {
-  if (!consent || !isProductionHost()) return
-  if (consent.analytics) loadAnalytics()
-  if (consent.marketing) loadMarketing()
+  if (!isProductionHost()) return
+  // CookieYes yokken canlıda aç (GTM ile aynı); varsa gerçek onay şart.
+  if (COOKIEYES_SITE_ID && !consent) return
+  const analyticsOk = !COOKIEYES_SITE_ID || Boolean(consent?.analytics)
+  const marketingOk = !COOKIEYES_SITE_ID || Boolean(consent?.marketing)
+  if (analyticsOk) loadAnalytics()
+  if (marketingOk) loadMarketing()
 }
 
 /**
- * GA4, Google Ads, Meta Pixel, Clarity — CookieYes onayına göre
- * (analytics: GA4 + Clarity, advertisement: Ads + Pixel). Yalnızca canlı domain'de.
+ * Meta Pixel, Clarity (+ GTM yokken GA4/Ads) — CookieYes onayına göre.
+ * GTM varken GA4/Ads container'dan; page_view Gtm.tsx dataLayer'a gider.
  */
 export function Analytics() {
   const pathname = usePathname()
@@ -175,11 +181,13 @@ export function Analytics() {
     const consent = readConsent()
     const hadPixel = Boolean(window.fbq)
     apply(consent)
-    const page = maskUrl(currentHref())
-    window.gtag?.("event", "page_view", {
-      ...(page ? { page_location: page } : {}),
-      page_path: maskPath(pathname),
-    })
+    if (USE_DIRECT_GTAG) {
+      const page = maskUrl(currentHref())
+      window.gtag?.("event", "page_view", {
+        ...(page ? { page_location: page } : {}),
+        page_path: maskPath(pathname),
+      })
+    }
     // Yeni yüklenen Pixel PageView'ini init'te attı.
     if (hadPixel && trackerPolicy(currentHref()).pixel) window.fbq?.("track", "PageView")
   }, [pathname])

@@ -2,25 +2,30 @@
 
 import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
+import { GTM_ID } from '@/lib/gtm'
 import { isProductionHostname } from '@/lib/site'
 
-/** Boşsa script yüklenmez. Dokploy: Build-time Argument + Environment. */
+/** Boşsa script yüklenmez. GTM açıksa GA4 kullanılmaz (çift sayım olmasın). */
 const GA4_ID = (process.env.NEXT_PUBLIC_GA4_ID || '').trim()
+/** Microsoft Clarity — escay.com.tr. GTM'den bağımsız. */
+const CLARITY_ID = (process.env.NEXT_PUBLIC_CLARITY_ID || '').trim()
+
+type ClarityFn = ((...a: unknown[]) => void) & { q?: unknown[] }
 
 declare global {
   interface Window {
-    dataLayer?: IArguments[]
+    dataLayer?: unknown[]
     gtag?: (...args: unknown[]) => void
+    clarity?: ClarityFn
   }
 }
 
 function ensureGtag() {
   if (window.gtag || !GA4_ID) return
-  const w = window as unknown as { dataLayer: IArguments[] }
-  w.dataLayer = w.dataLayer || []
+  window.dataLayer = window.dataLayer || []
   window.gtag = function gtag() {
     // eslint-disable-next-line prefer-rest-params
-    w.dataLayer.push(arguments)
+    window.dataLayer!.push(arguments)
   }
   window.gtag('js', new Date())
   if (!document.getElementById('gtag-js')) {
@@ -32,16 +37,35 @@ function ensureGtag() {
   }
 }
 
+function ensureClarity() {
+  if (!CLARITY_ID || document.getElementById('clarity-js')) return
+  window.clarity =
+    window.clarity ||
+    Object.assign(
+      function clarity(...args: unknown[]) {
+        ;(window.clarity!.q = window.clarity!.q || []).push(args)
+      },
+      { q: [] as unknown[] }
+    )
+  const s = document.createElement('script')
+  s.id = 'clarity-js'
+  s.async = true
+  s.src = `https://www.clarity.ms/tag/${CLARITY_ID}`
+  document.head.appendChild(s)
+}
+
 /**
- * Kurumsal site GA4. Yalnız canlı domain'de; ID boşsa kapalı.
- * CookieYes henüz yok — mağaza consent modeline geçince burası da bağlanır.
+ * Doğrudan GA4 (yalnız GTM yokken) + Clarity (GTM'den bağımsız).
+ * Canlı domain dışında yüklenmez.
  */
 export function Analytics() {
   const pathname = usePathname()
   const first = useRef(true)
 
   useEffect(() => {
-    if (!GA4_ID || !isProductionHostname(window.location.hostname)) return
+    if (!isProductionHostname(window.location.hostname)) return
+    ensureClarity()
+    if (GTM_ID || !GA4_ID) return
     ensureGtag()
     window.gtag?.('config', GA4_ID, {
       page_path: window.location.pathname,
@@ -54,7 +78,7 @@ export function Analytics() {
       first.current = false
       return
     }
-    if (!GA4_ID || !isProductionHostname(window.location.hostname)) return
+    if (GTM_ID || !GA4_ID || !isProductionHostname(window.location.hostname)) return
     window.gtag?.('event', 'page_view', {
       page_path: pathname,
       page_location: window.location.href,
