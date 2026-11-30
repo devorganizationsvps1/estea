@@ -7,8 +7,12 @@ import { isProductionHostname } from '@/lib/site'
 
 /** Boşsa script yüklenmez. GTM açıksa GA4 kullanılmaz (çift sayım olmasın). */
 const GA4_ID = (process.env.NEXT_PUBLIC_GA4_ID || '').trim()
-/** Microsoft Clarity — escay.com.tr. GTM'den bağımsız. */
-const CLARITY_ID = (process.env.NEXT_PUBLIC_CLARITY_ID || '').trim()
+/** Microsoft Clarity — escay.com.tr. Boşsa varsayılan; kapat: NEXT_PUBLIC_CLARITY_ID=off */
+const CLARITY_ID = (() => {
+  const v = (process.env.NEXT_PUBLIC_CLARITY_ID || '').trim()
+  if (v === '0' || v === 'off') return ''
+  return v || 'zlr4u43lj2'
+})()
 
 type ClarityFn = ((...a: unknown[]) => void) & { q?: unknown[] }
 

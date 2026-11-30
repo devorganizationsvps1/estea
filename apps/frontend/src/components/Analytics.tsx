@@ -12,7 +12,12 @@ import { maskPath, maskUrl, trackerPolicy } from "@/lib/tracking-privacy"
 const GA4_ID = (process.env.NEXT_PUBLIC_GA4_ID || "").trim()
 const GOOGLE_ADS_ID = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "").trim()
 const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim()
-const CLARITY_ID = (process.env.NEXT_PUBLIC_CLARITY_ID || "").trim()
+/** escay.co Clarity. Kapat: NEXT_PUBLIC_CLARITY_ID=off */
+const CLARITY_ID = (() => {
+  const v = (process.env.NEXT_PUBLIC_CLARITY_ID || "").trim()
+  if (v === "0" || v === "off") return ""
+  return v || "zlr5b9o7a2"
+})()
 const USE_DIRECT_GTAG = !GTM_ID
 
 /** Staging / IP / localhost verisi canlı GA / Pixel'e karışmasın. */

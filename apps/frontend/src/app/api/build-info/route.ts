@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
+import { GTM_ID } from "@/lib/gtm"
 
 export const dynamic = "force-dynamic"
+
+function clarityOn() {
+  const v = (process.env.NEXT_PUBLIC_CLARITY_ID || "").trim()
+  if (v === "0" || v === "off") return false
+  return true // varsayılan zlr5b9o7a2 (Analytics.tsx)
+}
 
 function readBuildMeta(): Record<string, string> {
   try {
@@ -35,5 +42,8 @@ export async function GET() {
     gitCommit: process.env.GIT_COMMIT ?? meta.commit ?? "unknown",
     cacheBust: process.env.CACHE_BUST ?? meta.cache_bust ?? "unknown",
     builtAt: process.env.BUILD_TIMESTAMP ?? meta.built ?? "unknown",
+    gtm: Boolean(GTM_ID),
+    clarity: clarityOn(),
+    siteHost: (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co").trim(),
   })
 }

@@ -11,15 +11,28 @@ export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co")
   .trim()
   .replace(/^www\./, "")
 
+/**
+ * Public origin. SITE_URL host SITE_HOST ile uyuşmuyorsa (eski IP:port)
+ * yok sayılır — canonical hep https://SITE_HOST.
+ */
 export function siteUrl(): string {
-  return (process.env.SITE_URL || `https://${SITE_HOST}`).replace(/\/$/, "")
+  const raw = (process.env.SITE_URL || "").trim().replace(/\/$/, "")
+  if (raw) {
+    try {
+      const host = new URL(raw).hostname.replace(/^www\./, "")
+      if (host === SITE_HOST) return raw
+    } catch {
+      /* ignore */
+    }
+  }
+  return `https://${SITE_HOST}`
 }
 
 /** Yalnızca gerçek domain indekslenir; staging / IP erişimi noindex. */
 export function isIndexableSite(): boolean {
   try {
-    const host = new URL(siteUrl()).hostname
-    return host === SITE_HOST || host === `www.${SITE_HOST}`
+    const host = new URL(siteUrl()).hostname.replace(/^www\./, "")
+    return host === SITE_HOST
   } catch {
     return false
   }
