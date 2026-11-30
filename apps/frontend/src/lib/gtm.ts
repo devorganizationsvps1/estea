@@ -5,5 +5,5 @@
 export const GTM_ID = (() => {
   const v = (process.env.NEXT_PUBLIC_GTM_ID || "").trim()
   if (v === "0" || v === "off") return ""
-  return v || "GTM-5842QRFZ"
+  return v || "GTM-PF7R2XGB"
 })()
