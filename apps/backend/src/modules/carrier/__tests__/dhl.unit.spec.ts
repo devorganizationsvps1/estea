@@ -201,6 +201,8 @@ describe("DHL hata gövdeleri ve sınıflandırma", () => {
     // Sandbox'tan alınan gerçek metinler (2026-11-11): ikisi de 20001 ile gelir.
     expect(k("20001", 500, "<WERR> ESC65 NO'LU SİPARİŞ KAYDI İÇİN VARIŞ ŞUBESİ BULUNAMADI ! DAHA SONRA TEKRAR DENEYİN ! </WERR>", "barcodecmdapi/createbarcode")).toBe("branch_not_ready")
     expect(k("20001", 500, "<WERR>SİPARİŞ 11.11.26 16:17:14 Tarihinde FM-386849 NO İLE DAHA ÖNCE KESİLMİŞ ! </WERR>", "barcodecmdapi/createbarcode")).toBe("already_invoiced")
+    // Canlıdan gerçek metin (2026-11-30): hesap tarafı, varış şubesi değil.
+    expect(k("20001", 500, "<WERR> Kargo gönderim ve alım şartları sebebiyle gönderi hazırlık yetkiniz kapatılmıştır. </WERR>", "barcodecmdapi/createbarcode")).toBe("account_blocked")
     expect(k("3002", 500, "BU SİPARİS NUMARASINA AİT KAYIT ZATEN VAR!")).toBe("order_exists")
     expect(k(null, 429)).toBe("rate_limited")
     expect(k(null, 503)).toBe("transient")
@@ -331,6 +333,16 @@ describe("DHL gönderi açma", () => {
     expect(res.data).toMatchObject({ shipment_ref: "ESC65", dhl_barcode_pending: true })
     expect(res.data.tracking_number).toBeUndefined()
     expect(fake.calls.some((c) => c.path.startsWith("standardcmdapi/cancelorder"))).toBe(false)
+  })
+
+  it("20001 'hazırlık yetkiniz kapatılmıştır' → beklemez, hesap hatasıyla düşer", async () => {
+    const { fake, adapter } = adapterWith({
+      ...happy(),
+      "barcodecmdapi/createbarcode": () =>
+        mngError("20001", "<WERR> Kargo gönderim ve alım şartları sebebiyle gönderi hazırlık yetkiniz kapatılmıştır. </WERR>"),
+    })
+    await expect(adapter.createShipment(input())).rejects.toThrow(/hazırlık \(barkod\) yetkisi kapalı/)
+    expect(fake.count("barcodecmdapi/createbarcode")).toBe(1)
   })
 
   it("aynı sipariş ikinci kez (3002 + barkod 'daha önce kesilmiş') → mevcut gönderi no, ikinci kayıt yok", async () => {

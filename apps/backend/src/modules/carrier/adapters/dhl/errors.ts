@@ -10,8 +10,9 @@
  *    Kod kataloğu: utilityapi/getapierrorcodes (`npm run dhl:error-codes`).
  *
  * Bilinen kodlar (resmi örnek + saha):
- *  20001 createbarcode genel hata kodu: varış şubesi bulunamadı (sipariş açıldıktan sonra atanır)
- *        ya da "daha önce kesilmiş" (zaten barkodlanmış) — metinle ayrılır
+ *  20001 createbarcode genel hata kodu: varış şubesi bulunamadı (sipariş açıldıktan sonra atanır),
+ *        "daha önce kesilmiş" (zaten barkodlanmış) ya da "gönderi hazırlık yetkiniz kapatılmıştır"
+ *        (hesap tarafı, canlı 2026-11-30) — metinle ayrılır
  *  3002  aynı referenceId ile sipariş zaten var
  *  20013 Identity: sandbox anahtarı prod'da (ya da tersi)
  *  26056 alıcı vergi/TC no boş ya da hatalı
@@ -22,6 +23,7 @@ export type DhlErrorKind =
   | "auth" // kimlik (müşteri no / şifre / JWT)
   | "subscription" // Apizone uygulamasında ürün aboneliği yok / onaysız
   | "forbidden" // 403 — IP yetkisi
+  | "account_blocked" // DHL hesabında gönderi hazırlık (barkod) yetkisi kapalı — sözleşme/şartlar
   | "env_mismatch" // sandbox ↔ prod anahtar karışması
   | "branch_not_ready" // 20001
   | "order_exists" // 3002
@@ -124,6 +126,14 @@ export function classifyDhlError(input: {
     !/(MAMIŞ|MEMİŞ|MAMIS|MEMIS)/.test(text)
   ) {
     return { kind: "already_invoiced", hint: "Sipariş zaten barkodlanmış (faturalaşmış); gönderi bilgisi sorgudan alınır." }
+  }
+  // Canlı (2026-11-30), 20001 ile: "Kargo gönderim ve alım şartları sebebiyle gönderi hazırlık
+  // yetkiniz kapatılmıştır." Beklemekle açılmaz; DHL hesabı/sözleşmesi tarafında açılmalı.
+  if (/YETKİNİZ KAPATIL|YETKINIZ KAPATIL|HAZIRLIK YETKİ|HAZIRLIK YETKI/.test(text)) {
+    return {
+      kind: "account_blocked",
+      hint: "DHL hesabında gönderi hazırlık (barkod) yetkisi kapalı; kod ya da adres sorunu değil. DHL satış temsilcisi / şube hesabı açmalı (sözleşme, gönderim şartları).",
+    }
   }
   if (code === "20001" || text.includes("VARIŞ ŞUBESİ") || text.includes("VARIS SUBESI")) {
     return {

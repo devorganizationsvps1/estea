@@ -4,6 +4,15 @@
 > **Sandbox'ta uçtan uca doğrulandı** (aç → barkod → durum → etiket → iptal). Canlı kimlikler bekleniyor.
 > Sırlar bu dosyaya yazılmaz.
 
+## İlk canlı yazma denemesi (2026-11-30)
+
+IP yetkisi DHL'den onaylandıktan sonra `SMOKE_CARRIER_LIVE=1 SMOKE_CARRIER_KEEP=1 npm run smoke:carrier:prod`:
+token ✓, createRecipient + createOrder ✓ (`ESCSMOKEMX325L91` canlıda açık, iptal edilmedi), durum ✓.
+**createbarcode reddedildi:** `HTTP 500 {"error":{"Code":"20001","Description":"<WERR> Kargo gönderim ve
+alım şartları sebebiyle gönderi hazırlık yetkiniz kapatılmıştır. </WERR>"}}`. Hesap tarafı (müşteri
+378694427'de gönderi hazırlık yetkisi kapalı), kod/adres değil; DHL satış temsilcisi açmalı. Kod bunu
+artık `account_blocked` sayar (eskiden 20001 diye "varış şubesi bekleniyor"a düşüyordu).
+
 ## İade kodu yenileme (sandbox, 2026-11-20)
 
 İade siparişi `PUT standardcmdapi/cancelorder/<iade referansı>` ile iptal olur (`200 "İşlem Başarılı"`);
