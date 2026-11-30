@@ -6,7 +6,7 @@ export const metadata = {
   title: "Hakkımızda | Es Çay",
 }
 
-const POINTS = ["Yüksek bahçe yaprağı", "Katkısız harman", "Tavşan kanı demleme"]
+const POINTS = ["Yüksek bahçe yaprağı", "Katkısız harman", "Kızıl demleme"]
 
 /** Bahçeden bardağa: dört adım, 4:3 kareler (fotoğraf brief'i bölüm 3 çekimleri). */
 const PHOTOS = [

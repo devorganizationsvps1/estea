@@ -16,4 +16,12 @@ describe("cleanProductText", () => {
     expect(cleanProductText(null)).toBe("")
     expect(cleanProductText("[video mp4=\"x\"][/video]")).toBe("")
   })
+
+  it("tavşan kanı ifadesini kızıl dem / kızıl renk ile değiştirir", () => {
+    expect(cleanProductText("Bardakta tavşan kanı rengi belirir.")).toBe(
+      "Bardakta kızıl renk belirir."
+    )
+    expect(cleanProductText("Tavşan kanı dem, yumuşak içim.")).toBe("Kızıl dem, yumuşak içim.")
+    expect(cleanProductText("Tavşan kanı demleme")).toBe("Kızıl demleme")
+  })
 })
