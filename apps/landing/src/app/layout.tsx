@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import Script from 'next/script'
 import '@estea/ui/fonts'
 import { Analytics } from '@/components/Analytics'
 import { Gtm } from '@/components/Gtm'
 import { GTM_ID } from '@/lib/gtm'
 import { DevLanLinks } from '@/components/layout/DevLanLinks'
+import { MetaPixel } from '@/components/layout/MetaPixel'
+import { COOKIEYES_SITE_ID } from '@/lib/consent'
 import './globals.css'
 
 /** Paylaşım önizlemelerinin mutlak adresi; geçici Dokploy adresinde build argümanıyla verilir. */
@@ -54,9 +57,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             />
           </noscript>
         ) : null}
+        {/* CookieYes banner'ı hidrasyondan sonra yüklenir (önce yüklenirse React banner'ı siler,
+            bkz. mağaza layout'u). ID boşsa banner yok; Pixel onay beklemeden açılır. */}
+        {COOKIEYES_SITE_ID ? (
+          <Script
+            id="cookieyes"
+            src={`https://cdn-cookieyes.com/client_data/${COOKIEYES_SITE_ID}/script.js`}
+            strategy="afterInteractive"
+          />
+        ) : null}
         {children}
         <Gtm />
         <Analytics />
+        <MetaPixel />
         {process.env.NODE_ENV === 'development' && <DevLanLinks />}
       </body>
     </html>

@@ -209,7 +209,11 @@ NEXT_PUBLIC_GTM_ID=GTM-PF7R2XGB
 NEXT_PUBLIC_GA4_ID=
 NEXT_PUBLIC_CLARITY_ID=zlr4u43lj2
 NEXT_PUBLIC_SITE_HOST=escay.com.tr
+NEXT_PUBLIC_META_PIXEL_ID=981365194733795  (Build-time Argument; Dockerfile varsayılanı da bu)
+NEXT_PUBLIC_COOKIEYES_ID=                  (Build-time Argument; escay.com.tr için CookieYes site kimliği)
 ```
+Meta Pixel yalnız `escay.com.tr` / `www.escay.com.tr` adresinde yüklenir. `NEXT_PUBLIC_COOKIEYES_ID`
+doluysa banner çıkar ve Pixel reklam çerezlerine onay verilince çalışır; boşken onay beklemeden açılır.
 
 ## Dönem B'ye geçiş (domain + TLS)
 

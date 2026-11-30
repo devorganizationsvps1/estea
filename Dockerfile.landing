@@ -38,6 +38,13 @@ ARG NEXT_PUBLIC_CLARITY_ID=zlr4u43lj2
 ENV NEXT_PUBLIC_CLARITY_ID=$NEXT_PUBLIC_CLARITY_ID
 ARG NEXT_PUBLIC_SITE_HOST=escay.com.tr
 ENV NEXT_PUBLIC_SITE_HOST=$NEXT_PUBLIC_SITE_HOST
+# Meta Pixel (593 Emarketing, kurumsal site). Kimlik sayfa kaynağında zaten görünür, gizli değil.
+# Yalnız escay.com.tr'de çalışır. NEXT_PUBLIC_COOKIEYES_ID doluysa banner çıkar ve Pixel
+# reklam çerezlerine onay verilince yüklenir; boşken onay beklemeden açılır (GTM ile aynı).
+ARG NEXT_PUBLIC_META_PIXEL_ID=981365194733795
+ENV NEXT_PUBLIC_META_PIXEL_ID=$NEXT_PUBLIC_META_PIXEL_ID
+ARG NEXT_PUBLIC_COOKIEYES_ID
+ENV NEXT_PUBLIC_COOKIEYES_ID=$NEXT_PUBLIC_COOKIEYES_ID
 ENV NEXT_TELEMETRY_DISABLED=1
 # Sıkıştırılmış görseller build'ler arasında saklanır; yalnız değişen fotoğraf yeniden işlenir.
 RUN --mount=type=cache,target=/media-cache,id=escay-media-landing \
