@@ -78,6 +78,37 @@ function plainText(s?: string | null): string {
   return cleanProductText(s).replace(/\s+/g, " ").trim()
 }
 
+/**
+ * Merchant Center HTTPS ister. Medusa thumbnail'ları eski IP:3025 ile
+ * kayıtlıysa canonical mağaza host'una çevir.
+ */
+export function publicFeedImageUrl(raw: string | null | undefined, base = siteUrl()): string | null {
+  if (!raw?.trim()) return null
+  const src = raw.trim()
+  try {
+    if (src.startsWith("/")) return `${base}${src}`
+    const u = new URL(src)
+    const path = u.pathname + u.search
+    // İç / staging host → public HTTPS
+    if (
+      u.hostname === "127.0.0.1" ||
+      u.hostname === "localhost" ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(u.hostname) ||
+      u.port === "3025"
+    ) {
+      return `${base}${path}`
+    }
+    // http → https (aynı host)
+    if (u.protocol === "http:") {
+      u.protocol = "https:"
+      return u.toString()
+    }
+    return u.toString()
+  } catch {
+    return src.startsWith("http") ? src : `${base}/${src.replace(/^\//, "")}`
+  }
+}
+
 async function loadProducts(): Promise<FeedProduct[]> {
   const out: FeedProduct[] = []
   const limit = 100
@@ -111,7 +142,7 @@ export async function renderProductFeed(channel: FeedChannel): Promise<string> {
     const productType = ["Çay", p.categories?.[0]?.name || p.collection?.title || null]
       .filter(Boolean)
       .join(" > ")
-    const image = p.thumbnail || p.images?.[0]?.url || null
+    const image = publicFeedImageUrl(p.thumbnail || p.images?.[0]?.url || null, base)
 
     for (const v of p.variants || []) {
       const price = variantPriceAmount(v.calculated_price)

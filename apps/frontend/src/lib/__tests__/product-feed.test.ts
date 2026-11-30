@@ -6,7 +6,7 @@ vi.mock("@/lib/medusa", async (importOriginal) => ({
   sdk: { store: { product: { list } } },
 }))
 
-import { FEEDS, renderProductFeed } from "../product-feed"
+import { FEEDS, publicFeedImageUrl, renderProductFeed } from "../product-feed"
 
 const price = (calculated: number, original = calculated) => ({
   calculated_amount: calculated,
@@ -16,7 +16,7 @@ const price = (calculated: number, original = calculated) => ({
 const product = {
   id: "prod_1",
   handle: "rize-turist",
-  title: "Rize Turist & Çay",
+  title: "Rory Turist & Çay",
   description: "<p>İlk <b>hasat</b>\n  çay</p>",
   thumbnail: "https://cdn.x/a.jpg",
   categories: [{ name: "Siyah Çay" }],
@@ -47,7 +47,23 @@ function items(xml: string) {
 
 beforeEach(() => {
   list.mockReset()
-  vi.stubEnv("SITE_URL", "https://market.esteacay.com/")
+  vi.stubEnv("SITE_URL", "https://escay.co/")
+  vi.stubEnv("NEXT_PUBLIC_SITE_HOST", "escay.co")
+})
+
+describe("publicFeedImageUrl", () => {
+  it("staging host ve göreli yolu public HTTPS'e çevirir", () => {
+    expect(publicFeedImageUrl("http://10.0.0.1:3025/urunler/a.jpg", "https://escay.co")).toBe(
+      "https://escay.co/urunler/a.jpg"
+    )
+    expect(publicFeedImageUrl("http://localhost:9000/static/x.png", "https://escay.co")).toBe(
+      "https://escay.co/static/x.png"
+    )
+    expect(publicFeedImageUrl("/urunler/b.jpg", "https://escay.co")).toBe(
+      "https://escay.co/urunler/b.jpg"
+    )
+    expect(publicFeedImageUrl("https://cdn.x/a.jpg", "https://escay.co")).toBe("https://cdn.x/a.jpg")
+  })
 })
 
 describe("renderProductFeed", () => {
@@ -56,17 +72,18 @@ describe("renderProductFeed", () => {
     const xml = await renderProductFeed("google")
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)
     expect(xml).toContain(`<title>${FEEDS.google.title}</title>`)
-    expect(xml).toContain("<link>https://market.esteacay.com</link>")
+    expect(xml).toContain("<link>https://escay.co</link>")
 
     const [a, b, ...rest] = items(xml)
     expect(rest).toHaveLength(0) // fiyatsız var_3 atlanır
 
     expect(a).toContain("<g:id>RT500</g:id>")
-    expect(a).toContain("<g:title>Rize Turist &amp; Çay 500 g</g:title>")
+    expect(a).toContain("<g:title>Rory Turist &amp; Çay 500 g</g:title>")
     expect(a).toContain("<g:description><![CDATA[İlk hasat çay]]></g:description>")
     expect(a).toContain(
-      "<g:link>https://market.esteacay.com/urun/rize-turist?v=var_1&amp;utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=shopping</g:link>"
+      "<g:link>https://escay.co/urun/rize-turist?v=var_1&amp;utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=shopping</g:link>"
     )
+    expect(a).toContain("<g:image_link>https://cdn.x/a.jpg</g:image_link>")
     expect(a).toContain("<g:availability>in_stock</g:availability>")
     expect(a).toContain("<g:price>249.90 TRY</g:price>")
     expect(a).toContain("<g:sale_price>199.90 TRY</g:sale_price>")
@@ -77,7 +94,7 @@ describe("renderProductFeed", () => {
 
     // SKU'suz varyant → id; "Standart" etiketi başlığa/size'a girmez; indirim yok
     expect(b).toContain("<g:id>var_2</g:id>")
-    expect(b).toContain("<g:title>Rize Turist &amp; Çay</g:title>")
+    expect(b).toContain("<g:title>Rory Turist &amp; Çay</g:title>")
     expect(b).not.toContain("<g:size>")
     expect(b).not.toContain("sale_price")
     expect(b).toContain("<g:price>99.50 TRY</g:price>")
@@ -105,7 +122,7 @@ describe("renderProductFeed", () => {
     })
     const [a, b] = items(await renderProductFeed("google"))
     expect(a).toContain("<![CDATA[SEO ]]]]><![CDATA[> metni]]>")
-    expect(b).toContain("<![CDATA[Rize Turist & Çay]]>")
+    expect(b).toContain("<![CDATA[Rory Turist & Çay]]>")
   })
 
   it("görsel yoksa image_link yazılmaz; kategori yoksa koleksiyon", async () => {
