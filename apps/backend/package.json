@@ -38,6 +38,8 @@
     "smoke:carrier": "medusa exec ./src/scripts/smoke-carrier.ts",
     "smoke:carrier:prod": "medusa exec ./src/scripts/smoke-carrier.js",
     "dhl:error-codes": "medusa exec ./src/scripts/dhl-error-codes.ts",
+    "dhl:barcode": "medusa exec ./src/scripts/dhl-barcode.ts",
+    "dhl:barcode:prod": "medusa exec ./src/scripts/dhl-barcode.js",
     "dhl:sandbox-suite": "medusa exec ./src/scripts/dhl-sandbox-suite.ts",
     "dhl:simulate": "medusa exec ./src/scripts/dhl-simulate.ts",
     "dhl:simulate:prod": "medusa exec ./src/scripts/dhl-simulate.js",
