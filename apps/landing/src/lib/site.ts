@@ -3,6 +3,21 @@ export const SITE_HOST = (process.env.NEXT_PUBLIC_SITE_HOST || 'escay.com.tr')
   .trim()
   .replace(/^www\./, '')
 
+/** Public origin (canonical, sitemap, robots). */
+export function siteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || `https://${SITE_HOST}`).replace(/\/+$/, '')
+}
+
+/** Yalnız gerçek domain indekslenir; staging / geçici host noindex. */
+export function isIndexableSite(): boolean {
+  try {
+    const host = new URL(siteUrl()).hostname.replace(/^www\./, '')
+    return host === SITE_HOST
+  } catch {
+    return false
+  }
+}
+
 /** Tarayıcı tarafı: canlı domain mi. */
 export function isProductionHostname(hostname: string): boolean {
   return hostname === SITE_HOST || hostname === `www.${SITE_HOST}`

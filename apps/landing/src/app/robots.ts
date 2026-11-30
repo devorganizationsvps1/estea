@@ -1,0 +1,18 @@
+import type { MetadataRoute } from 'next'
+import { isIndexableSite, siteUrl } from '@/lib/site'
+
+export const dynamic = 'force-dynamic'
+
+export default function robots(): MetadataRoute.Robots {
+  if (!isIndexableSite()) {
+    return { rules: { userAgent: '*', disallow: '/' } }
+  }
+  return {
+    rules: {
+      userAgent: '*',
+      allow: '/',
+      disallow: ['/api/'],
+    },
+    sitemap: `${siteUrl()}/sitemap.xml`,
+  }
+}
