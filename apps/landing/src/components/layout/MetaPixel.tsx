@@ -88,7 +88,9 @@ export function MetaPixel() {
       first.current = false
       return
     }
-    if (window.fbq && !revoked) window.fbq('track', 'PageView')
+    // fbevents.js aynı sayfa ömründe ikinci "track PageView"i yutar (history dinleyicisi
+    // kapalıyken); "trackSingle" gönderilir.
+    if (window.fbq && !revoked) window.fbq('trackSingle', META_PIXEL_ID, 'PageView')
   }, [pathname])
 
   return null

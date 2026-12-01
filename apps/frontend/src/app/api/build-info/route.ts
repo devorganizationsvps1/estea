@@ -10,6 +10,11 @@ function clarityOn() {
   return true // varsayılan zlr5b9o7a2 (Analytics.tsx)
 }
 
+function pixelOn() {
+  const v = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim()
+  return v !== "0" && v !== "off" // varsayılan 1157293070225214 (Analytics.tsx)
+}
+
 function readBuildMeta(): Record<string, string> {
   try {
     const raw = readFileSync(join(process.cwd(), ".build-meta"), "utf8")
@@ -44,6 +49,7 @@ export async function GET() {
     builtAt: process.env.BUILD_TIMESTAMP ?? meta.built ?? "unknown",
     gtm: Boolean(GTM_ID),
     clarity: clarityOn(),
+    pixel: pixelOn(),
     siteHost: (process.env.NEXT_PUBLIC_SITE_HOST || "escay.co").trim(),
   })
 }

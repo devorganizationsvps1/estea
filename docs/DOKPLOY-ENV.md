@@ -187,7 +187,9 @@ NEXT_PUBLIC_GTM_ID=GTM-PF7R2XGB
 NEXT_PUBLIC_GA4_ID=
 NEXT_PUBLIC_GOOGLE_ADS_ID=
 NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL=
-NEXT_PUBLIC_META_PIXEL_ID=
+# Mağaza Meta Pixel (escay.co, e-ticaret; kurumsal sitenin Pixel'i ayrı: 981365194733795).
+# Boş geçilse de kodda varsayılan bu; kapatmak için off. Doğrulama: /api/build-info → "pixel": true
+NEXT_PUBLIC_META_PIXEL_ID=1157293070225214
 # Mağaza Clarity (escay.co). CookieYes yokken canlıda açılır; varsa analytics onayı şart.
 NEXT_PUBLIC_CLARITY_ID=zlr5b9o7a2
 NEXT_PUBLIC_OMNISEND_BRAND_ID=

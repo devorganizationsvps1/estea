@@ -11,7 +11,12 @@ import { maskPath, maskUrl, trackerPolicy } from "@/lib/tracking-privacy"
 // Boş bırakılan servis yüklenmez. GTM açıksa GA4/Ads gtag buradan yüklenmez (çift sayım yok).
 const GA4_ID = (process.env.NEXT_PUBLIC_GA4_ID || "").trim()
 const GOOGLE_ADS_ID = (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || "").trim()
-const META_PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim()
+/** escay.co Meta Pixel (593 Emarketing, e-ticaret). Kapat: NEXT_PUBLIC_META_PIXEL_ID=off */
+const META_PIXEL_ID = (() => {
+  const v = (process.env.NEXT_PUBLIC_META_PIXEL_ID || "").trim()
+  if (v === "0" || v === "off") return ""
+  return v || "1157293070225214"
+})()
 /** escay.co Clarity. Kapat: NEXT_PUBLIC_CLARITY_ID=off */
 const CLARITY_ID = (() => {
   const v = (process.env.NEXT_PUBLIC_CLARITY_ID || "").trim()
@@ -122,6 +127,8 @@ function loadMarketing() {
     // hassas sayfaya geçişte de kendiliğinden atardı.
     fbq.disablePushState = true
     window.fbq = fbq
+    // Meta'nın sabit kodundaki gibi; yoksa fbevents.js "conflicting versions" uyarısı verir.
+    ;(window as unknown as { _fbq?: Fbq })._fbq = fbq
     addScript("fb-pixel", "https://connect.facebook.net/en_US/fbevents.js")
     // Otomatik olaylar (buton tıklama, sayfa meta verisi) kapalı.
     window.fbq("set", "autoConfig", false, META_PIXEL_ID)
@@ -194,7 +201,11 @@ export function Analytics() {
       })
     }
     // Yeni yüklenen Pixel PageView'ini init'te attı.
-    if (hadPixel && trackerPolicy(currentHref()).pixel) window.fbq?.("track", "PageView")
+    // fbevents.js aynı sayfa ömründe ikinci "track PageView"i yutar (history dinleyicisi
+    // kapalıyken); "trackSingle" gönderilir.
+    if (hadPixel && trackerPolicy(currentHref()).pixel) {
+      window.fbq?.("trackSingle", META_PIXEL_ID, "PageView")
+    }
   }, [pathname])
 
   return null
