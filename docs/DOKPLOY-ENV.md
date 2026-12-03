@@ -21,8 +21,10 @@ Build Path `/`, Docker Context `.` hepsinde.
 
 **Admin paneli escay.co altında, gizli yolda.** Panel backend'de servis edilir; yolu `MEDUSA_ADMIN_PATH`
 (yalnız Build-time Argument, ör. `/yonetim-<rastgele>`; boşsa `/app`) belirler ve build'e gömülür,
-değiştirince rebuild. Repoya yazılmaz. Backend Domains'e `escay.co` için üç kayıt (port 9000, HTTPS,
-Strip Path kapalı): `<MEDUSA_ADMIN_PATH>`, `/admin`, `/auth`. Frontend'in `escay.co` kaydı `/`'da kalır;
+değiştirince rebuild. Repoya yazılmaz. Backend Domains'e `escay.co` için beş kayıt (port 9000, HTTPS,
+Strip Path kapalı, yol `/` ile başlar): `<MEDUSA_ADMIN_PATH>`, `/admin`, `/auth`, `/paytr/callback` (PayTR bildirimi),
+`/parasut` (Paraşüt geri dönüşü + fatura PDF bağlantısı). Ayrı bir `api.` alt alan adı yok: dışarıdan backend'e
+ulaşması gereken her yeni yol için buraya kayıt eklenir, yoksa istek mağazaya düşer. Frontend'in `escay.co` kaydı `/`'da kalır;
 Traefik uzun yolu öne alır. `ADMIN_CORS` ve `AUTH_CORS`'a `https://escay.co` eklenir. Admin şifre
 sıfırlama maili `ADMIN_PUBLIC_URL` (ör. `https://escay.co`) + panel yolunu kullanır; boşsa
 `MEDUSA_BACKEND_PUBLIC_URL`. Gizli yol tek başına güvenlik değildir: güçlü şifre şart, `/admin` API'si
@@ -113,7 +115,7 @@ PARASUT_CLIENT_SECRET=
 PARASUT_COMPANY_ID=
 PARASUT_ENV=prod
 # Paraşüt başvurusundaki geri dönüş adresiyle birebir aynı (boşsa MEDUSA_BACKEND_PUBLIC_URL'den)
-PARASUT_REDIRECT_URI=https://api.esteacay.com/parasut/oauth/callback
+PARASUT_REDIRECT_URI=https://escay.co/parasut/oauth/callback
 PARASUT_DRY_RUN=true
 PARASUT_DEFAULT_VAT_RATE=1
 PARASUT_SHIPPING_VAT_RATE=20
@@ -223,21 +225,21 @@ PayTR bildirim URL'i **tek** ve **panelde** yaşar; DNS yayılırken callback'in
 ulaşamadığı her dakika "para çekildi, sipariş iptal" riskidir (Mareen #9). Sıra bu yüzden
 önce callback ucu, sonra DNS, en son canlı mod:
 
-1. **Callback ucu DNS'ten önce ayakta:** Dokploy backend Domains'e `api.esteacay.com` + HTTPS ekle
-   (Generate Domain henüz kalsın). Sunucudan `curl -X POST https://api.esteacay.com/paytr/callback`
+1. **Callback ucu DNS'ten önce ayakta:** Dokploy backend Domains'e `escay.co` + yol `/paytr/callback` + HTTPS ekle
+   (Generate Domain henüz kalsın). `curl -X POST https://escay.co/paytr/callback`
    → `PAYTR notification failed: bad hash` dönmeli (uç ayakta, imza reddediyor). Dönmüyorsa DNS'e geçme.
 2. **Panel URL'ini cutover gecesinden önce test et:** PayTR paneli bildirim URL'i
-   `https://api.esteacay.com/paytr/callback` yap; staging kimlikleriyle (`PAYTR_OID_PREFIX=STG`,
+   `https://escay.co/paytr/callback` yap; staging kimlikleriyle (`PAYTR_OID_PREFIX=STG`,
    `PAYTR_TEST_MODE=1`) bir test ödemesi at, admin **Logs**'ta `payment.succeeded` gör. Eski WordPress/başka
    ucu aynı panelde bırakma — bildirim tek yere gider.
-3. DNS: `api`, `market`, apex/`www` → 187.77.69.91; Generate Domain'leri sil. Geçiş sırasında callback
+3. DNS: `escay.co` apex/`www` (mağaza + backend yolları), `escay.com.tr` apex/`www` (landing) → 187.77.69.91; Generate Domain'leri sil. Geçiş sırasında callback
    sayfası eski IP'ye giderse PayTR retry eder; temizlik işi (`UNPAID_ORDER_TIMEOUT_MINUTES`) geç gelen
    success'i artık iade etmez, uyarı maili + elle inceleme ister.
 4. backend: tüm `http://<…>` → `https://…`; `COOKIE_SECURE` satırını sil; `PARASUT_DRY_RUN=false`
    mali müşavir onayıyla. Not: `PAYTR_OID_PREFIX` dolu kaldıkça Paraşüt'te yalnız taslak açılır, e-belge kesilmez;
    gerçek kayıt ancak 7. adımda önek boşalınca başlar. Deploy sonrası
    `/health/revision` commit hash'i push edilenle aynı mı kontrol et.
-5. frontend: `SITE_URL=https://escay.co`, `MEDUSA_BACKEND_URL=https://api.esteacay.com`, `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
+5. frontend: `SITE_URL=https://escay.co`, `MEDUSA_BACKEND_URL` iç ağ adresinde kalır (`http://<backend servis adı>:9000`; escay.co'da `/store` dışarı açık değil), `COOKIE_SECURE` sil → **rebuild** (NEXT_PUBLIC_* gömülü).
 6. landing: `NEXT_PUBLIC_SHOP_URL=https://escay.co`, `NEXT_PUBLIC_SITE_URL=https://escay.com.tr`, `NEXT_PUBLIC_GTM_ID=GTM-PF7R2XGB` → rebuild. GA4'ü GTM'den bağla (kodda doğrudan `G-` verme). SPA için GTM'de `page_view` özel etkinlik tetikleyicisi veya History Change kullan.
 7. **Canlı PayTR (ayrı adım, kimlikler girilince):** `PAYTR_MERCHANT_*` canlı değerler, `PAYTR_OID_PREFIX=` (boş),
    `PAYTR_TEST_MODE=0`, `PAYTR_MOCK` satırını sil. Üçü birlikte değişir; boot'taki env doğrulaması

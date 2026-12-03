@@ -20,8 +20,8 @@ Ayrı bir B2B/bayi akışı yok; herkes aynı B2C mağazadan alır.
 
 Es Çay, Hamzalı Çay'ın (Hayrat / Trabzon) kendi ürettiği Karadeniz çaylarını doğrudan tüketiciye satar.
 
-- `esteacay.com` (apps/landing): marka ve hikâye; bahçe → fabrika → bardak anlatısı, ürün hattına yönlendirme.
-- `market.esteacay.com` (apps/frontend, Medusa backend): katalog, sepet, PayTR ödeme, hesap, sipariş takibi, iade/değişim.
+- `escay.com.tr` (apps/landing): marka ve hikâye; bahçe → fabrika → bardak anlatısı, ürün hattına yönlendirme.
+- `escay.co` (apps/frontend, Medusa backend): katalog, sepet, PayTR ödeme, hesap, sipariş takibi, iade/değişim.
 
 Başarı: ziyaretçinin landing'den mağazaya geçip sipariş vermesi ve tekrar sipariş vermesi.
 
