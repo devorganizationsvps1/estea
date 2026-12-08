@@ -80,14 +80,31 @@ Dikkat: test runner `env` bloğunu `medusa-config` yüklendikten **sonra** uygul
 
 ## Mağaza e2e
 
-Yalnız staging'e karşı çalışır; canlı adres reddedilir:
+Staging ortamı yok; e2e yerel yığına karşı çalışır. Canlı adres (`escay.co`, `:3025`) reddedilir.
 
 ```bash
-STAGING_FRONTEND_URL=http://HOST:3016 \
-STAGING_BACKEND_URL=http://HOST:9000 \
-STAGING_PUBLISHABLE_KEY=pk_... \
+# 1) Postgres + Redis
+docker compose -f docker-compose.dev.yml up -d postgres redis
+
+# 2) Backend :9000 — sipariş sorgulama sınırı yükseltilmiş (varsayılan 10 dk'da 30;
+#    paket bunu aşar ve misafir takip/iade testleri 429 ile düşer)
+cd apps/backend && npx medusa db:migrate && ORDER_LOOKUP_RATE_MAX=1000 npm run dev
+
+# 3) Mağaza :3016 — production build (next dev'de sayfa geç hidrate olur, testler
+#    form hazır olmadan seçim yapar ve checkout testleri zaman aşımına düşer)
+cd apps/frontend && npm run build && npx next start -p 3016
+
+# 4) Testler
+cd apps/frontend && \
+STAGING_FRONTEND_URL=http://localhost:3016 \
+STAGING_BACKEND_URL=http://localhost:9000 \
+STAGING_PUBLISHABLE_KEY=<.env.local'deki NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY> \
 npm run test:e2e
 ```
+
+Backend `STORE_CORS` içinde `http://localhost:3016` olmalı (`.env.template`'te var); yoksa `6-config` CORS testi düşer.
+
+Yerelde `PAYTR_MOCK=1` olduğundan gerçek PayTR iframe testleri atlanır; kupon testi yerel veritabanında kupon yoksa atlanır. Son tam tur (2026-12-08): 40 geçti, 5 atlandı.
 
 ## Bilinen hatalar (`it.fails` olarak işaretli)
 
