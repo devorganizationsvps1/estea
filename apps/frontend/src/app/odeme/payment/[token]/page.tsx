@@ -108,8 +108,7 @@ export default async function CheckoutPaymentPage({
                   </span>
                 </div>
                 <p className="checkout-payment__lead">
-                  Kart bilgileriniz Esçay&rsquo;a ulaşmaz; PayTR&rsquo;nin 3D Secure
-                  sayfasında işlenir. Ödeme tamamlanınca siparişiniz otomatik oluşur.
+                  Kart bilgileriniz PayTR&rsquo;de işlenir, Esçay&rsquo;a ulaşmaz.
                 </p>
                 {tokenIssuedHere ? (
                   <div className="checkout-payment__frame">

@@ -14,8 +14,8 @@ type Props = {
  *
  * iframeResizer PayTR CDN'inden yüklenir; iframe yüksekliğini otomatik ayarlar.
  * Form gelene kadar yerinde bir iskelet durur (boş beyaz kutu yerine).
- * iframe her yüklendiğinde (kart formu, sonra bankanın 3D adımı) ekranda ortalanır;
- * 3D onay kutusu sayfanın aşağısında ya da başlığın altında kalmasın.
+ * Sayfa en üstten açılır; form yüklenirken kendiliğinden kaydırılmaz. Yalnız bankanın
+ * 3D adımı yüklendiğinde iframe'in tepesi ekran dışındaysa bir kez tepeye kaydırılır.
  *
  * ÖNEMLİ: merchant_ok_url'e ulaşmak ödeme onayı DEĞİLDİR.
  * Gerçek onay /paytr/callback webhook'undan gelir.
@@ -24,30 +24,28 @@ export function PaytrIframe({ iframeToken }: Props) {
   const scriptLoaded = useRef(false)
   const [loaded, setLoaded] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  // Yükleme sonrası iframeResizer yüksekliği değiştirir; ortalama yükseklik oturunca yapılır.
-  const centerTimer = useRef<number | null>(null)
+  const loadCount = useRef(0)
 
-  const centerFrame = () => {
-    centerTimer.current = null
+  // Adres adımından gelince sayfa önceki kaydırma konumunu (form sonu / footer)
+  // taşıyordu; ödeme adımı her zaman en üstten, animasyonsuz açılır.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+  }, [])
+
+  /**
+   * Yalnız sonraki yüklemelerde (bankanın 3D adımı): müşteri "Ödeme Yap"a basmak için
+   * aşağı kaydırmıştır, 3D sayfası iframe'in tepesinde açılır ve ekran dışında kalır.
+   * Tepe görünür alandaysa hiç kaydırılmaz — form yüklenirken ya da yüksekliği
+   * değişirken sayfa oynamaz.
+   */
+  const revealTopIfHidden = () => {
     const frame = frameRef.current
     if (!frame) return
-    // Başlık (compact) yüksekliği :root scroll-padding-top'ta; scrollIntoView onu hesaba katar.
-    const fits = frame.getBoundingClientRect().height <= window.innerHeight * 0.85
+    const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    if (frame.getBoundingClientRect().top >= offset) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    frame.scrollIntoView({ block: fits ? "center" : "start", behavior: reduce ? "auto" : "smooth" })
+    frame.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" })
   }
-
-  const scheduleCenter = () => {
-    if (centerTimer.current) window.clearTimeout(centerTimer.current)
-    centerTimer.current = window.setTimeout(centerFrame, 350)
-  }
-
-  useEffect(
-    () => () => {
-      if (centerTimer.current) window.clearTimeout(centerTimer.current)
-    },
-    []
-  )
 
   useEffect(() => {
     if (scriptLoaded.current) return
@@ -58,8 +56,7 @@ export function PaytrIframe({ iframeToken }: Props) {
     script.onload = () => {
       if (typeof (window as { iFrameResize?: (opts: unknown, sel: string) => void }).iFrameResize === "function") {
         ;(window as { iFrameResize?: (opts: unknown, sel: string) => void }).iFrameResize!(
-          // Yükseklik değişince (3D adımı) bekleyen ortalama yeni boya göre yapılır.
-          { resizedCallback: () => centerTimer.current && scheduleCenter() },
+          {},
           "#paytriframe"
         )
       }
@@ -89,7 +86,8 @@ export function PaytrIframe({ iframeToken }: Props) {
         title="PayTR Güvenli Ödeme"
         onLoad={() => {
           setLoaded(true)
-          scheduleCenter()
+          loadCount.current += 1
+          if (loadCount.current > 1) revealTopIfHidden()
         }}
       />
     </div>

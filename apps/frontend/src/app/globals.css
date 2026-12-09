@@ -2894,6 +2894,15 @@ a.cart-line__title:hover {
     order: -1;
   }
 
+  /* Ödeme adımı: kart formu ilk ekrana gelsin; teslimat adresi özeti formun altında. */
+  .checkout-payment > .checkout-recap {
+    order: 1;
+  }
+
+  .checkout-payment > .checkout-payment__foot {
+    order: 2;
+  }
+
   .checkout-layout {
     row-gap: 1.5rem;
   }
