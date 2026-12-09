@@ -32,6 +32,26 @@ function optimizable(src: string): string | null {
   return null
 }
 
+/**
+ * Veritabanındaki ürün görseli adresleri import anındaki mağaza host'uyla durur
+ * (canlıda `http://187.77.69.91:3025/urunler/…`, yerelde `http://localhost:3025/…`).
+ * Dosya mağazanın kendi public/ klasöründedir; https sayfada http adres
+ * "mixed content" diye engellenir. Mağazanın eski portu (3025) ya da kendi
+ * alan adı → göreli yol. Başka host'a (backend :9000, CDN) dokunulmaz.
+ */
+export function siteImageSrc(src: string): string {
+  if (src.startsWith("/")) return src
+  let u: URL
+  try {
+    u = new URL(src)
+  } catch {
+    return src
+  }
+  const ownHost = u.hostname === SITE_HOST || u.hostname === `www.${SITE_HOST}`
+  if (ownHost || u.port === "3025") return `${u.pathname}${u.search}`
+  return src
+}
+
 /** Göreli yol ya da mutlak adresin yol kısmı; çözülemezse null. */
 function publicPath(src: string): string | null {
   if (src.startsWith("/") && !src.startsWith("//")) return src
@@ -57,8 +77,8 @@ export function optimizedImg(src: string | null | undefined, sizes: string): Opt
   // (kartta 35-270 KB). Yol manifestteyse dosya bizim public/ klasörümüzdedir.
   const local = mediaImage(publicPath(src))
   if (local) return { src: local.src, srcSet: local.webp, sizes }
-  const target = optimizable(src)
-  if (!target) return { src }
+  const target = optimizable(siteImageSrc(src))
+  if (!target) return { src: siteImageSrc(src) }
   const { props } = getImageProps({ src: target, alt: "", fill: true, sizes })
   return { src: props.src, srcSet: props.srcSet, sizes: props.sizes }
 }

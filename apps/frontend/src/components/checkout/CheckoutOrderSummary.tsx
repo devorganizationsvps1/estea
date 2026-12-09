@@ -7,6 +7,7 @@ import {
   roundMoney,
 } from "@/lib/cart-pricing"
 import { formatTry, PRODUCT_IMAGE } from "@/lib/medusa"
+import { optimizedImg } from "@/lib/image"
 
 type SummaryItem = {
   id: string
@@ -125,7 +126,7 @@ function SummaryBody({
             <li key={item.id} className="checkout-summary__item">
               <div className="checkout-summary__item-media">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.thumbnail || PRODUCT_IMAGE} alt="" />
+                <img {...optimizedImg(item.thumbnail || PRODUCT_IMAGE, "120px")} alt="" />
                 {item.quantity > 1 ? (
                   <span className="checkout-summary__item-badge">
                     {item.quantity}

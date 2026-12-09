@@ -16,6 +16,7 @@ import {
 import { resolveSpecEntries } from "@/lib/spec-labels"
 import { cleanProductText } from "@/lib/product-text"
 import { siteUrl } from "@/lib/site"
+import { publicFeedImageUrl } from "@/lib/product-feed"
 import { categoryPath, productHandleFromSlug, productPath } from "@/lib/urls"
 
 export const dynamic = "force-dynamic"
@@ -54,7 +55,9 @@ export async function generateMetadata({
         description: description || undefined,
         url,
         type: "website",
-        images: product.thumbnail ? [{ url: product.thumbnail }] : undefined,
+        images: product.thumbnail
+          ? [{ url: publicFeedImageUrl(product.thumbnail) || product.thumbnail }]
+          : undefined,
       },
     }
   } catch {

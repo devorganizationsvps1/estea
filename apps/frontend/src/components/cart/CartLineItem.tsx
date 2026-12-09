@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CartQtyForm, CartRemoveButton } from "@/components/CartQtyForm"
 import { formatTry, PRODUCT_IMAGE } from "@/lib/medusa"
+import { optimizedImg } from "@/lib/image"
 import { AnimatedAmount } from "./AnimatedAmount"
 
 export type CartLineItemData = {
@@ -28,7 +29,7 @@ export function CartLineItem({ item }: { item: CartLineItemData }) {
     <li className="cart-line">
       <div className="cart-line__media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={thumb} alt={displayTitle} width={240} height={240} />
+        <img {...optimizedImg(thumb, "240px")} alt={displayTitle} width={240} height={240} />
       </div>
 
       <div className="cart-line__info">
