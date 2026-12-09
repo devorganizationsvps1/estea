@@ -14,9 +14,9 @@ afterEach(() => {
 })
 
 describe("varsayılanlar (env yok)", () => {
-  it("KDV %1, yedek kargo 99,90 TL", () => {
+  it("KDV %1, yedek kargo 149,90 TL", () => {
     expect(VAT_RATE).toBe(1)
-    expect(CART_SHIPPING_PRICE).toBe(99.9)
+    expect(CART_SHIPPING_PRICE).toBe(149.9)
   })
 })
 
@@ -54,11 +54,11 @@ describe("computeCartDisplayTotals", () => {
   it("kargo tahmini yoksa yedek ücret eklenir", () => {
     expect(computeCartDisplayTotals(250)).toEqual({
       subtotal: 250,
-      shipping: 99.9,
-      total: 349.9,
+      shipping: 149.9,
+      total: 399.9,
       includedVat: 2.48,
     })
-    expect(computeCartDisplayTotals(250, null).shipping).toBe(99.9)
+    expect(computeCartDisplayTotals(250, null).shipping).toBe(149.9)
   })
 
   it("ücretsiz kargo (0) yedek ücrete düşmez", () => {
@@ -72,15 +72,15 @@ describe("computeCartDisplayTotals", () => {
 
   it("kargo tahmini yuvarlanır, NaN tahmin yedeğe düşer", () => {
     expect(computeCartDisplayTotals(100.004, 49.899).total).toBe(149.9)
-    expect(computeCartDisplayTotals(100, Number.NaN).shipping).toBe(99.9)
-    expect(computeCartDisplayTotals(100, Number.POSITIVE_INFINITY).shipping).toBe(99.9)
+    expect(computeCartDisplayTotals(100, Number.NaN).shipping).toBe(149.9)
+    expect(computeCartDisplayTotals(100, Number.POSITIVE_INFINITY).shipping).toBe(149.9)
   })
 
   it("boş sepet: ara toplam 0, KDV 0, yalnız kargo", () => {
     expect(computeCartDisplayTotals(0)).toEqual({
       subtotal: 0,
-      shipping: 99.9,
-      total: 99.9,
+      shipping: 149.9,
+      total: 149.9,
       includedVat: 0,
     })
   })
@@ -156,11 +156,11 @@ describe("env ile yapılandırma", () => {
     expect(m.VAT_RATE).toBe(1)
   })
 
-  // Aynı kalıp: boş NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE yedek kargoyu 0 TL gösterir.
-  it.fails("boş NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE varsayılan 99,90'a düşer", async () => {
+  // Kargo yedeği `||` ile okunur: boş NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE 0 TL göstermez.
+  it("boş NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE varsayılan 149,90'a düşer", async () => {
     vi.stubEnv("NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE", "")
     const m = await import("../cart-pricing")
-    expect(m.CART_SHIPPING_PRICE).toBe(99.9)
+    expect(m.CART_SHIPPING_PRICE).toBe(149.9)
   })
 
   // Geçersiz değer NaN üretir ve tüm toplamlar NaN olur.

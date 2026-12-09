@@ -112,7 +112,7 @@ Bu testler hatanın varlığını belgeler. Hata düzeltilince test "beklenmedik
 
 - `apps/frontend/src/lib/cart-pricing.ts`:
   - `roundMoney(1.005)` 1.00 veriyor, 1.01 olmalı (kayan nokta hatası).
-  - `NEXT_PUBLIC_VAT_RATE` ya da `NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE` boş string gelirse değer 0 oluyor.
+  - `NEXT_PUBLIC_VAT_RATE` boş string gelirse değer 0 oluyor (kargo yedeği `||` ile okunduğu için etkilenmez).
 - `apps/frontend/src/lib/spec-labels.ts`:
   - `feature_10`, `feature_2`'den önce sıralanıyor.
   - Türkçe anahtarlarda baş harf büyütme bozuk: `çay_türü` → `çAy TüRü`.

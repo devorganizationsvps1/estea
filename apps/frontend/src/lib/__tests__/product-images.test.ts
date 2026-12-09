@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { PRODUCT_IMAGE } from "../medusa"
 import { displayColor, resolveCardImages } from "../product-images"
@@ -41,6 +43,8 @@ describe("resolveCardImages", () => {
   it("hiç görsel yoksa varsayılan ürün görseli", () => {
     const r = resolveCardImages({ thumbnail: null, medusaImages: null })
     expect(r).toEqual({ image: PRODUCT_IMAGE, hoverImage: null })
-    expect(PRODUCT_IMAGE).toMatch(/\/files\/site\/products\/default\.png$/)
+    // Mağazanın kendi dosyası: göreli yol ve public/ altında gerçekten var.
+    expect(PRODUCT_IMAGE).toBe("/urunler/_gorsel-yok.png")
+    expect(existsSync(join(process.cwd(), "public", PRODUCT_IMAGE))).toBe(true)
   })
 })

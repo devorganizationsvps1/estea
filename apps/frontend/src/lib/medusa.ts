@@ -125,8 +125,12 @@ export function siteMediaUrl(path: string) {
   return s3FileUrl(`site/${cleaned}`)
 }
 
-/** Temporary stand-in until real product media is uploaded in Medusa. */
-export const PRODUCT_IMAGE = siteMediaUrl("products/default.png")
+/**
+ * Görseli olmayan ürünün yer tutucusu (sepet, özet, ürün sayfası, bildirim).
+ * Mağazanın kendi public/ dosyası: S3 adresi (siteMediaUrl) S3 kurulmadan
+ * eski backend IP'sine (http://IP:9000/static) düşüyor ve kırık görünüyordu.
+ */
+export const PRODUCT_IMAGE = "/urunler/_gorsel-yok.png"
 
 export function formatTry(amount: number | string | undefined | null) {
   if (amount == null || amount === "") return ""

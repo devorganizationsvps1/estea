@@ -6,10 +6,12 @@
 export const VAT_RATE = Number(process.env.NEXT_PUBLIC_VAT_RATE ?? 1)
 
 /**
- * Yedek kargo ücreti (TRY) — yalnızca gösterim; asıl ücret Medusa shipping
- * option'dan gelir. TODO(K4): sabit ücret / ücretsiz kargo eşiği kararı.
+ * Yedek kargo ücreti (TRY) — yalnızca gösterim (adres girilmeden önce sepet ve
+ * özet); asıl ücret Medusa shipping option'dan gelir. Canlıdaki "Standart Kargo"
+ * ile aynı tutulmalı (149,90): farklıysa müşteri önce düşük ücreti görüp
+ * ödemede yükseğini öder.
  */
-export const CART_SHIPPING_PRICE = Number(process.env.NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE ?? 99.9)
+export const CART_SHIPPING_PRICE = Number(process.env.NEXT_PUBLIC_SHIPPING_FALLBACK_PRICE || 149.9)
 
 export function roundMoney(amount: number): number {
   return Math.round(amount * 100) / 100
