@@ -126,6 +126,71 @@ PATCHES.push({
   ],
 })
 
+// Sipariş listesi: Müşteri sütununda e-posta yerine ad soyad (teslimat adresi,
+// yoksa müşteri kaydı; e-posta üstüne gelince), yanında kısa "Ürünler" sütunu.
+// Kalemler yalnız sipariş listesinde çekiliyor; müşteri detayındaki sipariş
+// tablosu "customer" sütununu dışladığı için Ürünler de orada çıkmıyor.
+PATCHES.push({
+  name: "OrderListItemsFields",
+  anchor: "var OrderListTable = () => {",
+  replacements: [
+    [
+      '  "*shipping_address"\n];\nvar DEFAULT_FIELDS',
+      '  "*shipping_address",\n  "items.id",\n  "items.product_title",\n  "items.title",\n  "items.variant_title",\n  "items.quantity"\n];\nvar DEFAULT_FIELDS',
+    ],
+  ],
+})
+
+const CUSTOMER_AND_ITEMS_COLUMNS = `...canReadCustomers ? [
+        columnHelper.accessor("customer", {
+          header: () => /* @__PURE__ */ jsx6(CustomerHeader, {}),
+          cell: ({ getValue, row }) => {
+            const customer = getValue();
+            const address = row.original.shipping_address;
+            const fullName = (a) => [a?.first_name, a?.last_name].filter(Boolean).join(" ").trim();
+            const email = row.original.email || customer?.email || "";
+            const name = fullName(address) || fullName(customer) || email;
+            if (!name) return /* @__PURE__ */ jsx6("span", { className: "text-ui-fg-muted", children: "-" });
+            return /* @__PURE__ */ jsx6("div", { className: "flex h-full w-full items-center", title: email, children: /* @__PURE__ */ jsx6("span", { className: "truncate", children: name }) });
+          }
+        })
+      ] : [],
+      ...exclude.includes("customer") ? [] : [
+        columnHelper.display({
+          id: "escay_items",
+          header: () => /* @__PURE__ */ jsx6("div", { className: "flex h-full w-full items-center", children: /* @__PURE__ */ jsx6("span", { className: "truncate", children: "Ürünler" }) }),
+          cell: ({ row }) => {
+            const items = row.original.items ?? [];
+            if (!items.length) return /* @__PURE__ */ jsx6("span", { className: "text-ui-fg-muted", children: "-" });
+            const label = (i) => i.product_title || i.title || "Ürün";
+            const qty = (i) => (i.quantity > 1 ? " ×" + i.quantity : "");
+            const first = items[0];
+            const short = label(first) + qty(first) + (items.length > 1 ? " +" + (items.length - 1) : "");
+            const full = items.map((i) => label(i) + (i.variant_title ? " (" + i.variant_title + ")" : "") + qty(i)).join("\\n");
+            return /* @__PURE__ */ jsx6("div", { className: "flex h-full w-full items-center", title: full, children: /* @__PURE__ */ jsx6("span", { className: "truncate", children: short }) });
+          }
+        })
+      ],`
+
+PATCHES.push({
+  name: "OrderTableColumns",
+  anchor: "var useOrderTableColumns = (props) => {",
+  replacements: [
+    [
+      `...canReadCustomers ? [
+        columnHelper.accessor("customer", {
+          header: () => /* @__PURE__ */ jsx6(CustomerHeader, {}),
+          cell: ({ getValue }) => {
+            const customer = getValue();
+            return /* @__PURE__ */ jsx6(CustomerCell, { customer });
+          }
+        })
+      ] : [],`,
+      CUSTOMER_AND_ITEMS_COLUMNS,
+    ],
+  ],
+})
+
 // Envanter araması: yeni sonuç yüklenirken _DataTable iskelet gösterip arama
 // kutusunu söküyor → yazarken odak kayboluyor. Önceki liste ekranda kalsın
 // (Medusa'nın promosyon / API anahtarı listelerindeki gibi keepPreviousData).
