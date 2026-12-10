@@ -47,6 +47,17 @@ Yerel görseller (`public/` altı) build'de `shared/media/build-media.mjs` ile 9
 - Mağazadaki ürün görselleri (Medusa/S3) hâlâ Next optimizer'ından geçer (yalnız WebP). Önbelleği deploy'lar arasında korumak için frontend'e **Volume** ekle: Advanced → Volumes → tür *Volume*, ad `escay-shop-image-cache`, mount path `/app/.next/cache/images` (yalnız görseller; tüm `.next/cache` eski sürümün veri önbelleğini de taşırdı). Yoksa her deploy sonrası her ürün görseli ilk açılışta yeniden sıkıştırılır.
 - Önüne CDN (ör. Cloudflare) konursa `/_m/*` olduğu gibi önbelleklenebilir: biçimi `<picture type>` seçtiği için `Vary: Accept` gerekmez.
 
+## backend — canlı veri koruması (2026-12-10)
+
+Mağaza kullanıma açıldı; ürün, fiyat, stok, kargo ve ayarlar admin panelinden yönetilir. Panel verisi hiçbir deploy'da ya da script'le sıfırlanmamalı.
+
+- **Deploy veriye dokunmaz.** `entrypoint.sh` yalnız `medusa db:migrate` çalıştırır: şema göçleri ve `src/migration-scripts/` (her dosya adı bir kez, `script_migrations` tablosunda kayıtlı). Seed/import deploy'da çalışmaz.
+- **`src/migration-scripts/` içine artık fiyat, stok, ürün, kargo verisi yazan dosya eklenmez.** Bu değişiklikler panelden yapılır. Var olan dosyalar yeniden adlandırılmaz, silinmez: ad değişirse Medusa onu yeni sayar ve yeniden çalıştırır (ör. `seker-stok-yok-bitki-cayi-fiyat.ts` şeker/bitki çayı fiyatlarını geri yazar, `initial-data-seed.ts` ikinci mağaza/bölge açar).
+- **Kilitli script'ler.** Canlı konteynerde (`NODE_ENV=production`) aşağıdakiler `ESCAY_PROD_WRITE=<script-adı>` verilmeden çalışmaz (`src/lib/prod-write-guard.ts`). Değer Dokploy env'ine yazılmaz, tek komutta verilir; önce DB yedeği alınır.
+  - Paneli ezer: `seed-escay` / `setup-turkey` (kargo fiyatını env'e çeker, fazla kargo seçeneklerini ve Türkiye dışı bölgeleri siler), `import-wc-products` (ürün metni, görsel, fiyatı CSV'ye döndürür; `DRY_RUN=1` serbest), `cleanup-medusa-defaults`, `enable-bank-transfer` (havale kapalı).
+  - Panele test kaydı düşürür: `seed-order-status-demos`, `create-verified-customer`, `emit-order-placed`, `test-bank-transfer`, `test-paytr-callback`, `test-order-contracts`, `smoke-*`.
+- `PARASUT_STOCK_APPLY=true` olunca stok her 5 dakikada Paraşüt'ten yazılır; panelde elle girilen stok o andan sonra Paraşüt'teki değerle ezilir. Açmadan önce Paraşüt stokları panelle eşitlenmeli.
+
 ## backend — Medusa 2.22.4 yükseltmesi (2026-11-20, tek seferlik)
 
 - İmaj Node 22'ye geçti (Medusa 2.22 `node >=22.22` ister).

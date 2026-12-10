@@ -44,6 +44,7 @@ import {
   normalizeOptions as normalizeParasutOptions,
 } from "../modules/parasut/options"
 import { carrierTestMode, isCarrierConfigured } from "../modules/carrier/registry"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const BACKEND = (process.env.MEDUSA_BACKEND_URL || "http://localhost:9000").replace(/\/$/, "")
 const PROD_HOSTS = ["api.esteacay.com", "escay.co", "www.escay.co", "market.esteacay.com", "www.market.esteacay.com"]
@@ -331,6 +332,7 @@ async function countOrdersByEmail(container: MedusaContainer, email: string) {
 }
 
 export default async function testPaytrCallback({ container, args }: ExecArgs) {
+  assertProdWriteAllowed("test-paytr-callback")
   const { prefix, mock } = preflight()
   const health = await fetch(`${BACKEND}/health`).catch(() => null)
   if (!health?.ok) throw new Error(`Backend erişilemiyor: ${BACKEND}/health`)

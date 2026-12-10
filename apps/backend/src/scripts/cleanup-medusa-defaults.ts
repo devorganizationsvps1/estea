@@ -23,6 +23,7 @@ import {
   updateSalesChannelsWorkflow,
   updateStockLocationsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 /** Known Medusa default IDs from this environment (also matched by handle/name). */
 const DEFAULT_CATEGORY_IDS = [
@@ -102,6 +103,7 @@ function uniq(ids: string[]): string[] {
 }
 
 export default async function cleanupMedusaDefaults({ container }: ExecArgs) {
+  assertProdWriteAllowed("cleanup-medusa-defaults")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillment = container.resolve(Modules.FULFILLMENT) as any

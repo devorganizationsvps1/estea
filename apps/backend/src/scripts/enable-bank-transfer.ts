@@ -11,6 +11,7 @@ import { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
 import { BANK_TRANSFER_PROVIDER_ID } from "../lib/bank-transfer"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 type RegionRow = {
   id: string
@@ -20,6 +21,7 @@ type RegionRow = {
 }
 
 export default async function enableBankTransfer({ container }: ExecArgs) {
+  assertProdWriteAllowed("enable-bank-transfer")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
 

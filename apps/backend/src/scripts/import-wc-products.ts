@@ -33,10 +33,12 @@ import {
   parseCsv,
   type PlanProduct,
 } from "../lib/wc-import-plan"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const CURRENCY = "try"
 
 export default async function importWcProducts({ container }: ExecArgs) {
+  if (process.env.DRY_RUN !== "1") assertProdWriteAllowed("import-wc-products")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
 

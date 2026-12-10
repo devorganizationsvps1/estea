@@ -20,6 +20,7 @@ import {
 } from "@medusajs/medusa/core-flows"
 import crypto from "crypto"
 import { resolveDefaultStockLocationId } from "../lib/default-stock-location"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 type StatusKey =
   | "pending"
@@ -387,6 +388,7 @@ export default async function seedOrderStatusDemos({
   container,
   args,
 }: ExecArgs) {
+  assertProdWriteAllowed("seed-order-status-demos")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const email = String(args?.[0] || process.env.STAGING_VERIFIED_EMAIL || "")
     .trim()

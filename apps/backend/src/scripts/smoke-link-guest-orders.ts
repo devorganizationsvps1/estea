@@ -11,6 +11,7 @@
  */
 import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const BACKEND = (
   process.env.MEDUSA_BACKEND_URL ||
@@ -32,6 +33,7 @@ async function json<T>(res: Response): Promise<T> {
 }
 
 export default async function smokeLinkGuestOrders({ container }: ExecArgs) {
+  assertProdWriteAllowed("smoke-link-guest-orders")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const apiKey = container.resolve(Modules.API_KEY)

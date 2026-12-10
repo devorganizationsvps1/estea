@@ -17,6 +17,7 @@ import type { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import scrypt from "scrypt-kdf"
 import { tryLinkGuestOrdersToRegisteredCustomer } from "../lib/link-guest-orders"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 type AuthService = {
   register?: (
@@ -73,6 +74,7 @@ export default async function createVerifiedCustomer({
   container,
   args,
 }: ExecArgs) {
+  assertProdWriteAllowed("create-verified-customer")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const auth = container.resolve(Modules.AUTH) as AuthService

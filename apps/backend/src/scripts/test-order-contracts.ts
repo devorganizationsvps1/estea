@@ -39,6 +39,7 @@ import {
   type OrderContractsMeta,
 } from "../lib/order-contracts"
 import orderPlacedHandler from "../subscribers/order-placed"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 // Havale senaryosu PayTR dışı sağlayıcı kullanır; checkout kilidi yalnız bu süreçte gevşer.
 allowScriptPaymentProviders()
@@ -209,6 +210,7 @@ async function verifyStored(container: MedusaContainer, orderId: string, label: 
 }
 
 export default async function testOrderContracts({ container }: ExecArgs) {
+  assertProdWriteAllowed("test-order-contracts")
   const created: string[] = []
   let backfilledOrder: string | null = null
   const health = await fetch(`${BACKEND}/health`).catch(() => null)

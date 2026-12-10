@@ -39,6 +39,7 @@ import {
   type ParasutRefundInvoiceMeta,
 } from "../modules/parasut"
 import ParasutModuleService from "../modules/parasut/service"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const BACKEND = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 const MAILPIT = process.env.MAILPIT_URL || "http://localhost:8025"
@@ -493,6 +494,7 @@ function add(
 }
 
 export default async function smokeFullFlow({ container }: ExecArgs) {
+  assertProdWriteAllowed("smoke-full-flow")
   const reasonMind = await resolveReturnReasonId(container)
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const checks: Check[] = []

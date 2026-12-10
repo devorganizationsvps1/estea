@@ -27,6 +27,7 @@ import {
 import crypto from "crypto"
 import { createStoreReturnRequest } from "../api/store/returns/_create-return"
 import { resolveDefaultStockLocationId } from "../lib/default-stock-location"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const VARIANT_ID =
   process.env.TEST_VARIANT_ID || "variant_01M25MQGSQQZXRC324EDD7162Y"
@@ -530,6 +531,7 @@ async function runScenario(
 }
 
 export default async function smokeRmaRestockRefund({ container }: ExecArgs) {
+  assertProdWriteAllowed("smoke-rma-restock-refund")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   logger.info("[rma-smoke] === START restock + refund amount ===")
 

@@ -39,6 +39,7 @@ import {
   CARRIER_PROVIDER_ID,
   MANUAL_PROVIDER_ID,
 } from "../modules/carrier/types"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 function envNumber(name: string, fallback: number): number {
   const n = Number(process.env[name])
@@ -618,6 +619,7 @@ async function cleanupNonTurkeyMarket(
 }
 
 export default async function seedEscay({ container }: ExecArgs) {
+  assertProdWriteAllowed(["seed-escay", "setup-turkey"])
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const fulfillmentModuleService = container.resolve(Modules.FULFILLMENT)

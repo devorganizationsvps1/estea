@@ -61,6 +61,7 @@ import {
 import { carrierTestMode, isCarrierConfigured } from "../modules/carrier/registry"
 import { OPS_EVENT_MODULE } from "../modules/ops-event"
 import type OpsEventModuleService from "../modules/ops-event/service"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 type Check = { name: string; pass: boolean; detail: string; warnOnly?: boolean }
 const checks: Check[] = []
@@ -450,6 +451,7 @@ async function cancelAndCheck(
 }
 
 export default async function testBankTransfer({ container, args }: ExecArgs) {
+  assertProdWriteAllowed("test-bank-transfer")
   const opts = parseArgs(args)
   console.log("Havale / EFT testi")
   console.log(`  mail adresi: ${opts.email}`)

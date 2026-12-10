@@ -9,6 +9,7 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { createStoreReturnRequest } from "../api/store/returns/_create-return"
 import { isReturnRejected } from "../lib/return-rejection"
 import { processReturnRefund } from "../lib/return-refund"
+import { assertProdWriteAllowed } from "../lib/prod-write-guard"
 
 const BACKEND = process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"
 const ADMIN_EMAIL = process.env.TEST_ADMIN_EMAIL || "admin@market.esteacay.com"
@@ -28,6 +29,7 @@ async function adminToken(): Promise<string> {
 }
 
 export default async function smokeRmaReject({ container }: ExecArgs) {
+  assertProdWriteAllowed("smoke-rma-reject")
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
 
