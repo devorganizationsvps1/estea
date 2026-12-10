@@ -8,6 +8,7 @@ import { InlineConfirm, type ConfirmSpec } from "../components/inline-confirm"
 import { formatDateTime } from "../lib/dates"
 import { printOrderLabels, skippedLabelsMessage } from "../lib/print-labels"
 import { usePersistedState, useScrollRestore } from "../lib/persisted-state"
+import { itemLines, parcelSummary, type ListItem } from "../lib/order-items-summary"
 
 type ListFulfillment = {
   id?: string
@@ -25,6 +26,7 @@ type ListOrder = Omit<OrderTimelineInput, "fulfillments"> & {
   email?: string | null
   metadata?: Record<string, unknown> | null
   shipping_address?: { first_name?: string | null; last_name?: string | null; city?: string | null } | null
+  items?: ListItem[] | null
 }
 
 type Filter = "to_ship" | "bank_transfer" | "all"
@@ -78,6 +80,28 @@ function shipState(order: ListOrder): Exclude<ShipFilter, "any"> {
   return "label"
 }
 
+/** Aktif gönderide DHL'e bildirilen koli: "2 desi · 1 kg". */
+function orderParcel(order: ListOrder): string {
+  const active = (order.fulfillments || []).find((f) => !f.canceled_at)
+  return parcelSummary(active?.data)
+}
+
+/** Kalemler: "1 × İlk Hasat Çay · 1000 gr" satırları. */
+const ItemList = ({ order }: { order: ListOrder }) => {
+  const lines = itemLines(order.items)
+  if (!lines.length) return <span className="text-ui-fg-muted">—</span>
+  return (
+    <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+      {lines.map((l, i) => (
+        <li key={i} className="txt-compact-small">
+          <span className="font-medium tabular-nums">{l.quantity} ×</span> {l.title}
+          {l.variant ? <span className="text-ui-fg-subtle"> · {l.variant}</span> : null}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** Kargo etiketi en son ne zaman basıldı (`metadata.label_printed_at`). */
 function labelPrintedAt(order: ListOrder): string | null {
   const value = order.metadata?.label_printed_at
@@ -102,6 +126,12 @@ const FIELDS = [
   "fulfillments.delivered_at",
   "fulfillments.canceled_at",
   "fulfillments.data",
+  // Siparişe girmeden kalem kontrolü
+  "items.title",
+  "items.product_title",
+  "items.variant_title",
+  "items.quantity",
+  "items.detail.quantity",
 ].join(",")
 
 type BadgeColor = "green" | "blue" | "orange" | "red" | "grey" | "purple"
@@ -552,13 +582,15 @@ const OrderBulkLabelsWidget = () => {
                         <span className="txt-compact-small text-ui-fg-subtle">
                           {formatDate(order.created_at)}
                           {order.shipping_address?.city ? `, ${order.shipping_address.city}` : ""}
+                          {orderParcel(order) ? ` · ${orderParcel(order)}` : ""}
                         </span>
+                        <ItemList order={order} />
                       </div>
                     </li>
                   )
                 })}
               </ul>
-              <table className="w-full min-w-[640px] text-left max-sm:hidden">
+              <table className="w-full min-w-[820px] text-left max-sm:hidden">
                 <thead>
                   <tr className="border-b text-ui-fg-subtle">
                     <th className="w-10 px-6 py-2">
@@ -567,6 +599,7 @@ const OrderBulkLabelsWidget = () => {
                     <th className="py-2 txt-compact-small-plus">Sipariş</th>
                     <th className="py-2 txt-compact-small-plus">Tarih</th>
                     <th className="py-2 txt-compact-small-plus">Alıcı</th>
+                    <th className="py-2 pr-4 txt-compact-small-plus">Ürünler</th>
                     <th className="py-2 txt-compact-small-plus">Durum</th>
                     <th className="py-2 pr-6 txt-compact-small-plus">Kargo durumu</th>
                   </tr>
@@ -597,6 +630,9 @@ const OrderBulkLabelsWidget = () => {
                         {order.shipping_address?.city ? (
                           <span className="text-ui-fg-subtle"> · {order.shipping_address.city}</span>
                         ) : null}
+                      </td>
+                      <td className="py-2 pr-4">
+                        <ItemList order={order} />
                       </td>
                       <td className="py-2">
                         {timeline.canceled ? (
@@ -631,6 +667,9 @@ const OrderBulkLabelsWidget = () => {
                           <div className="txt-compact-xsmall text-ui-fg-subtle mt-0.5 font-mono">
                             {ship.detail}
                           </div>
+                        ) : null}
+                        {orderParcel(order) ? (
+                          <div className="txt-compact-xsmall text-ui-fg-subtle mt-0.5">{orderParcel(order)}</div>
                         ) : null}
                       </td>
                     </tr>

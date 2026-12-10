@@ -5,6 +5,7 @@
 
 import { buildOrderReference } from "../modules/carrier/registry"
 import { readFulfillmentData } from "../modules/carrier/types"
+import { parcelToPiece } from "../modules/carrier/adapters/dhl/shipment"
 
 export type LabelLine = {
   title: string
@@ -38,6 +39,8 @@ export type LabelOrder = {
   carrierLabelUrl: string
   /** Bazı firmalar etiketi ZPL verir (adaptör getLabel ile PDF'e çevrilir). */
   carrierLabelZpl: string
+  /** Kargoya bildirilen koli: "2 desi · 1 kg" (DHL `dhl_parcel`); yoksa boş. */
+  parcel?: string
 }
 
 type Dict = Record<string, unknown>
@@ -101,6 +104,19 @@ function labelShipment(data: ReturnType<typeof readFulfillmentData>, orderNumber
   const barcode = data.barcode || data.tracking_number || ""
   if (!barcode || !data.shipment_ref) return null
   return { barcode, carrier: data.carrier_name || carrierName(data.carrier || ""), orderNumber: data.order_reference || orderNumber }
+}
+
+/** Gönderi verisindeki koli → "2 desi · 1 kg" (DHL'e giden hesapla aynı). */
+export function parcelText(data: Dict): string {
+  const p = obj(data.dhl_parcel)
+  if (!Object.keys(p).length) return ""
+  const { desi, kg } = parcelToPiece({
+    weight: num(p.weight),
+    length: num(p.length),
+    width: num(p.width),
+    height: num(p.height),
+  })
+  return `${desi} desi · ${kg} kg`
 }
 
 function httpsUrl(value: unknown): string {
@@ -175,6 +191,7 @@ export function toLabelOrder(
     shipment: labelShipment(fData, orderNumber),
     carrierLabelUrl: httpsUrl(fData.label_url) || httpsUrl(fLabel?.label_url),
     carrierLabelZpl: fData.label_zpl || "",
+    parcel: parcelText(obj(fulfillment?.data)),
   }
 }
 

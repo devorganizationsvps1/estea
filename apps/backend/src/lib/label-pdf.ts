@@ -175,7 +175,7 @@ function drawSlip(page: PDFPage | null, top: number, o: LabelPage, opts: SlipOpt
   pen.text(title, fonts.medium, 11 * k)
   pen.text(formatLabelDate(order.createdAt), fonts.regular, 7.5 * k, { align: "right" })
   pen.y -= 11 * k * 1.25
-  const meta = [order.carrier, order.trackingNumber ? `Takip no: ${order.trackingNumber}` : ""]
+  const meta = [order.carrier, order.trackingNumber ? `Takip no: ${order.trackingNumber}` : "", order.parcel || ""]
     .filter(Boolean)
     .join(" · ")
   if (meta) {
@@ -203,8 +203,10 @@ function drawSlip(page: PDFPage | null, top: number, o: LabelPage, opts: SlipOpt
 
   // Ürün tablosu: Adet | Ürün / çeşit | Stok kodu
   const qtyW = 11 * MM * k
-  const skuW = 24 * MM * k
   const pad = 1.5 * k
+  // Stok kodu tek satıra sığsın ("ESC-HASAT-1000" bölünmesin): en uzun koda göre 24–34 mm.
+  const longestSku = Math.max(0, ...order.lines.map((l) => textWidth(fonts.medium, l.sku || "—", 8 * k)))
+  const skuW = Math.min(34 * MM * k, Math.max(24 * MM * k, longestSku + pad * 2 + 1))
   const skuX = pen.width - skuW
   const titleW = skuX - qtyW - pad * 2
   const headSize = 6 * k
