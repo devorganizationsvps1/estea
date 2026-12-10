@@ -7,7 +7,8 @@ import { mapItems, mapRecipientAddress, type MedusaAddressLike } from "../module
 import { buildOrderReference, carrierTestMode, getCarrierFor, getConfiguredCarrier } from "../modules/carrier/registry"
 import { carrierErrorText, mergeFulfillmentData, readFulfillmentData } from "../modules/carrier/types"
 import { resolveLocking } from "../modules/paytr/order-guards"
-import { zplLabelsAsPdf } from "./label-zpl"
+import { zplPrintMode } from "./label-zpl"
+import { zplToPdf } from "./label-pdf"
 import { createNotificationIdempotent } from "./notify"
 import { errorText, recordOpsEvent } from "./ops-events"
 import { loadReturnEmailContext } from "./return-email-context"
@@ -470,14 +471,19 @@ export type SendBackLabel =
   | { kind: "zpl"; body: string; fileName: string }
   | { kind: "pdf"; body: Buffer }
 
-/** Geri gönderim kargo etiketi: ZPL (yazıcıya doğrudan) ya da PDF. */
+/** Geri gönderim kargo etiketi: PDF (DHL ZPL'i bizde çizilir) ya da `DHL_LABEL_FORMAT=zpl` ise ZPL. */
 export async function getSendBackLabel(container: MedusaContainer, returnId: string): Promise<SendBackLabel> {
   const sb = requireSendBack(await loadReturn(container, returnId))
   const shipment = (sb.shipment || {}) as Dict
   const data = readFulfillmentData(shipment)
   if (sb.status !== "shipped" || !data.shipment_ref) throw new SendBackError("Bu geri gönderimin kargo firmasında etiketi yok.")
-  if (data.label_zpl && !data.label_url && !zplLabelsAsPdf()) {
-    return { kind: "zpl", body: `${data.label_zpl.trim()}\r\n`, fileName: `geri-gonderim-${data.shipment_ref}.zpl` }
+  if (data.label_zpl && !data.label_url) {
+    const mode = zplPrintMode()
+    if (mode === "zpl") {
+      return { kind: "zpl", body: `${data.label_zpl.trim()}\r\n`, fileName: `geri-gonderim-${data.shipment_ref}.zpl` }
+    }
+    // Varsayılan: DHL etiketi bizde PDF'e 1:1 çizilir (lib/zpl-pdf.ts); labelary kipinde adaptör çevirir.
+    if (mode === "pdf") return { kind: "pdf", body: await zplToPdf(data.label_zpl) }
   }
   if (data.label_url) {
     const response = await fetch(data.label_url)

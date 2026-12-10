@@ -1,24 +1,42 @@
 /**
- * Kargo etiketi ZPL olarak (DHL eCommerce): etiket yazıcıya doğrudan, tam boyutta basılır.
+ * DHL eCommerce etiketi 203 dpi ZPL gelir (≈10,4 × 12 cm). Nasıl basılacağı:
  *
- * DHL etiketi 203 dpi ZPL gelir (≈10,4 × 12 cm, 10×10 rulo). PDF'e çevirip 10×15 sayfaya
- * sığdırmak barkodu ~%62 küçültüyordu; DHL aktarma merkezindeki konveyör okuması için barkod
- * kalitesini şart koşuyor. Bu yüzden ZPL olduğu gibi, birden çok sipariş tek dosyada
- * (her etiket kendi ^XA…^XZ bloğu) indirilir ve Zebra uyumlu yazıcıya "raw" basılır.
- * Kurulum: docs/DHL-APIZONE.md → "Etiket baskısı (ZPL)".
- *
- * `DHL_LABEL_PDF=labelary` açıkça yazılırsa eski yol (Labelary ile PDF) kullanılır.
+ * - **pdf (varsayılan, 2026-12-10):** etiket kendi sunucumuzda PDF sayfasına 1:1 çizilir
+ *   (lib/zpl-pdf.ts), fişle aynı pencerede açılır, tek "Yazdır" ile basılır; dosya inmez,
+ *   alıcı bilgisi dışarı gitmez. Barkod küçültülmez (eski Labelary PDF'i fiş alanına
+ *   sığdırıldığı için barkodu ~%62 küçültüyordu; DHL konveyör okuması barkod kalitesi ister).
+ * - **zpl (`DHL_LABEL_FORMAT=zpl`):** ZPL olduğu gibi, birden çok sipariş tek dosyada (her
+ *   etiket kendi ^XA…^XZ bloğu) indirilir, Zebra uyumlu yazıcıya "raw" basılır.
+ *   Kurulum: docs/DHL-APIZONE.md → "Etiket baskısı (ZPL)". Panelde "ZPL indir" her kipte var.
+ * - **labelary (`DHL_LABEL_PDF=labelary`):** eski yol; alıcı bilgisi Labelary'ye gider.
  */
 import type { LabelOrder } from "./order-packing-label"
 
-/** ZPL etiketi PDF'e çevrilsin mi (yalnız açık tercih; alıcı bilgisi Labelary'ye gider)? */
-export function zplLabelsAsPdf(env: Record<string, string | undefined> = process.env): boolean {
-  return String(env.DHL_LABEL_PDF ?? "").trim().toLowerCase() === "labelary"
+type Env = Record<string, string | undefined>
+
+export type ZplPrintMode = "pdf" | "zpl" | "labelary"
+
+export function zplPrintMode(env: Env = process.env): ZplPrintMode {
+  if (String(env.DHL_LABEL_PDF ?? "").trim().toLowerCase() === "labelary") return "labelary"
+  if (String(env.DHL_LABEL_FORMAT ?? "").trim().toLowerCase() === "zpl") return "zpl"
+  return "pdf"
 }
 
-/** Bu sipariş etiketi ZPL dosyasıyla mı basılır? */
-export function printsAsZpl(order: LabelOrder, env: Record<string, string | undefined> = process.env): boolean {
-  return Boolean(order.carrierLabelZpl) && !order.carrierLabelUrl && !zplLabelsAsPdf(env)
+/** ZPL etiketi Labelary ile PDF'e mi çevrilir (eski yol, yalnız açık tercih)? */
+export function zplLabelsAsPdf(env: Env = process.env): boolean {
+  return zplPrintMode(env) === "labelary"
+}
+
+const hasZplOnly = (order: LabelOrder) => Boolean(order.carrierLabelZpl) && !order.carrierLabelUrl
+
+/** Bu sipariş etiketi ZPL dosyasıyla mı basılır (yalnız zpl kipi)? */
+export function printsAsZpl(order: LabelOrder, env: Env = process.env): boolean {
+  return hasZplOnly(order) && zplPrintMode(env) === "zpl"
+}
+
+/** Bu siparişin ZPL etiketi PDF'e bizde mi çizilir (varsayılan kip)? */
+export function rendersZplInPdf(order: LabelOrder, env: Env = process.env): boolean {
+  return hasZplOnly(order) && zplPrintMode(env) === "pdf"
 }
 
 export type ZplBundle = {
@@ -37,13 +55,16 @@ function displayName(order: LabelOrder): string {
 }
 
 /** Saf: sipariş etiketlerini ZPL dosyası / PDF / atlanan olarak ayırır. */
-export function buildZplBundle(labels: LabelOrder[], env: Record<string, string | undefined> = process.env): ZplBundle {
+/**
+ * `force`: kipten bağımsız, ZPL'i olan her etiket dosyaya girer (panelde "ZPL indir").
+ */
+export function buildZplBundle(labels: LabelOrder[], env: Env = process.env, opts: { force?: boolean } = {}): ZplBundle {
   const blocks: string[] = []
   const includedIds: string[] = []
   const pdfIds: string[] = []
   const skipped: string[] = []
   for (const order of labels) {
-    if (printsAsZpl(order, env)) {
+    if (opts.force ? hasZplOnly(order) : printsAsZpl(order, env)) {
       blocks.push(order.carrierLabelZpl.trim())
       includedIds.push(order.id)
     } else if (order.shipment && !order.carrierLabelUrl && !order.carrierLabelZpl) {

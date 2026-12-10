@@ -4,7 +4,7 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { buildLabelsPdf, type LabelPage } from "../../../lib/label-pdf"
 import { getConfiguredCarrier } from "../../../modules/carrier/registry"
 import type { LabelOrder } from "../../../lib/order-packing-label"
-import { buildZplBundle, printsAsZpl, zplFileName } from "../../../lib/label-zpl"
+import { buildZplBundle, printsAsZpl, rendersZplInPdf, zplFileName } from "../../../lib/label-zpl"
 
 /** Tek istekte en fazla bu kadar sipariş (toplu baskı). */
 export const MAX_LABEL_ORDERS = 200
@@ -48,6 +48,11 @@ export function parseOrderIds(raw: unknown): string[] {
 /** `?format=zpl` → kargo etiketleri ZPL dosyası (yazıcıya doğrudan). */
 export function wantsZpl(raw: unknown): boolean {
   return String(raw ?? "").toLowerCase() === "zpl"
+}
+
+/** `?download=1` (format=zpl ile) → kipten bağımsız ZPL dosyası ("ZPL indir" düğmesi). */
+export function wantsZplDownload(raw: unknown): boolean {
+  return raw === "1" || raw === "true"
 }
 
 /** `?slip=1` → kargo etiketinin arkasına sipariş fişi sayfası eklenir. */
@@ -125,7 +130,8 @@ async function carrierPdf(order: LabelOrder): Promise<Buffer | null> {
 }
 
 /**
- * Kargo etiketlerini tek ZPL dosyası olarak gönderir (lib/label-zpl.ts). ZPL'li sipariş yoksa
+ * Kargo etiketlerini tek ZPL dosyası olarak gönderir (lib/label-zpl.ts; `force`: kipten bağımsız,
+ * ZPL'i olan her etiket). ZPL'li sipariş yoksa
  * 204. Başlıklar: `X-Escay-Zpl-Count`, `X-Escay-Pdf-Count` (PDF ile basılacak kalan sipariş),
  * `X-Escay-Skipped` (etiketi henüz olmayan gönderiler). Dosyaya girenler "yazdırıldı" işaretlenir.
  */
@@ -133,9 +139,10 @@ export async function sendLabelsZpl(
   req: MedusaRequest,
   res: MedusaResponse,
   labels: LabelOrder[],
-  onPrinted?: (orderIds: string[]) => Promise<void>
+  onPrinted?: (orderIds: string[]) => Promise<void>,
+  opts: { force?: boolean } = {}
 ) {
-  const bundle = buildZplBundle(labels)
+  const bundle = buildZplBundle(labels, process.env, opts)
   if (onPrinted && bundle.includedIds.length) await onPrinted(bundle.includedIds)
   res.setHeader("Cache-Control", "no-store")
   res.setHeader("Access-Control-Expose-Headers", "X-Escay-Skipped, X-Escay-Zpl-Count, X-Escay-Pdf-Count, Content-Disposition")
@@ -178,6 +185,11 @@ export async function sendLabelsPdf(
     while (next < labels.length) {
       const i = next++
       const order = labels[i]
+      if (rendersZplInPdf(order)) {
+        // DHL etiketi (ZPL) bizde PDF'e çizilir (lib/zpl-pdf.ts), 1:1.
+        pages[i] = { order, carrierPdf: null, carrierZpl: order.carrierLabelZpl }
+        continue
+      }
       if (zplOnly.has(order.id)) {
         // Etiket ZPL dosyasında; bu sayfa yalnız fiş ("SİPARİŞ FİŞİ · ESC-65").
         pages[i] = { order, carrierPdf: null }
@@ -200,7 +212,7 @@ export async function sendLabelsPdf(
   await Promise.all(Array.from({ length: Math.min(LABEL_FETCH_CONCURRENCY, labels.length) }, worker))
 
   const pdf = await buildLabelsPdf(pages, { withSlip })
-  if (onPrinted) await onPrinted(pages.filter((p) => p.carrierPdf).map((p) => p.order.id))
+  if (onPrinted) await onPrinted(pages.filter((p) => p.carrierPdf || p.carrierZpl).map((p) => p.order.id))
   res.setHeader("Cache-Control", "no-store")
   res.setHeader("Access-Control-Expose-Headers", "X-Escay-Skipped")
   if (skipped.length) res.setHeader("X-Escay-Skipped", encodeURIComponent(skipped.join(", ")))

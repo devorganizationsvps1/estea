@@ -22,6 +22,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib"
 
 import { BRAND_LOGO_PNG_DATA_URI } from "./label-logos"
 import { formatLabelDate, type LabelOrder } from "./order-packing-label"
+import { drawZplLabels, ZPL_PAGE } from "./zpl-pdf"
 
 const MM = 72 / 25.4
 /** Sayfa: TSC yazıcıdaki 10×15 cm rulo. */
@@ -54,6 +55,11 @@ export type LabelPage = {
   order: LabelOrder
   /** Kargo firmasının etiketi (PDF). Yoksa sayfa yalnız fiştir. */
   carrierPdf: Buffer | null
+  /**
+   * DHL etiketi (ZPL): kendi sayfasına 1:1 çizilir (lib/zpl-pdf.ts); `withSlip` ise
+   * arkasından tam sipariş fişi sayfası gelir.
+   */
+  carrierZpl?: string
   /** Gönderi var ama etiket alınamadıysa fişin başına yazılan uyarı. */
   warning?: string
   /** Sığmayan kalemlerin devam sayfası (toplam satırı basılmaz). */
@@ -400,7 +406,12 @@ export async function buildLabelsPdf(pages: LabelPage[], opts: { withSlip?: bool
   }
 
   for (const entry of pages) {
-    if (entry.carrierPdf) {
+    if (entry.carrierZpl) {
+      const fonts = await slipFonts()
+      drawZplLabels(doc, entry.carrierZpl, fonts.medium, ZPL_PAGE(LABEL_WIDTH, LABEL_HEIGHT))
+      if (!opts.withSlip) continue
+      // Fiş: aşağıdaki tam fiş sayfası ("SİPARİŞ FİŞİ · ESC-18").
+    } else if (entry.carrierPdf) {
       // Firma etiketi olduğu gibi: üstte, içerik genişliğine oranı korunarak
       // sığdırılır; üzerine hiçbir şey çizilmez. Fişliyse fiş altına, aşağı doğru.
       // Yazdırırken ölçek "Varsayılan".
@@ -447,5 +458,15 @@ export async function buildLabelsPdf(pages: LabelPage[], opts: { withSlip?: bool
     }
   }
 
+  return Buffer.from(await doc.save())
+}
+
+/** Tek ZPL etiketi (ya da art arda birkaçı) → PDF, her etiket kendi 10×15 sayfasında (1:1). */
+export async function zplToPdf(zpl: string): Promise<Buffer> {
+  const doc = await PDFDocument.create()
+  doc.registerFontkit(fontkit)
+  const font = await doc.embedFont(loadFontBytes().medium, { subset: false, features: { calt: false } })
+  const pages = drawZplLabels(doc, zpl, font, ZPL_PAGE(LABEL_WIDTH, LABEL_HEIGHT))
+  if (!pages.length) throw new Error("ZPL etiketinde çizilecek öğe yok")
   return Buffer.from(await doc.save())
 }

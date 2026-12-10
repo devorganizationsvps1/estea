@@ -80,11 +80,16 @@ Postman koleksiyonu, örnek gövdeler). Swagger'dan yazılan adaptörle karşıl
      Artık ilk denemede bırakır ve Logs'a "sipariş bilgisi düzeltilmeli" yazar.
   3. *Etiket bekleyen gönderide durum okunmaz:* yoklama önce barkodu dener (doğru davranış); #9
      barkod alınınca sonraki turda durumuna geçer.
-- **Etiket baskısı: ZPL (karar 2026-11-11).** Admin "Etiket yazdır" DHL etiketini `.zpl` dosyası
-  olarak indirir (toplu baskıda tek dosya, her etiket kendi `^XA…^XZ` bloğu); yazıcıya doğrudan,
-  tam boy basılır. Fiş istenirse ayrıca PDF açılır (yalnız fiş). Alıcı bilgisi üçüncü tarafa gitmez.
-  Eski yol (Labelary ile PDF) yalnız `DHL_LABEL_PDF=labelary` açıkça yazılırsa. Kod: `lib/label-zpl.ts`,
-  `api/admin/escay-labels/*?format=zpl`, `admin/lib/print-labels.ts`.
+- **Etiket baskısı: PDF, bizde çizilir (karar 2026-12-10; önceki ZPL kararı 2026-11-11).** Personel
+  "indirmeden yazdırmak" istedi. ZPL etiketi sunucuda PDF'e 1:1 çizilir (`lib/zpl-pdf.ts`: DHL'in
+  kullandığı alt küme, Code128 kendi kodlayıcımız, DataMatrix `bwip-js`); etiket kendi 10×15
+  sayfasında, fiş arkasında, tek pencerede tek "Yazdır". Alıcı bilgisi üçüncü tarafa gitmez. Barkod
+  küçültülmez (eski Labelary PDF'i fiş alanına sığdırıldığı için ~%62 küçülüyordu); yalnız içerik
+  96 mm'ye sığmazsa birkaç yüzde küçülür. Sahte verili fixture Labelary ile üst üste kıyaslandı,
+  barkodlar zxing ile okundu. Yazdırırken ölçek **"Gerçek boyut"**; ilk gerçek baskıda barkod okunması
+  ve kenar kesilmesi denetlenmeli. Eski ZPL dosyası yolu `DHL_LABEL_FORMAT=zpl`; panelde "ZPL indir"
+  düğmesi her kipte dosyayı verir. Labelary yolu yalnız `DHL_LABEL_PDF=labelary`. Kod:
+  `lib/label-zpl.ts`, `lib/zpl-pdf.ts`, `api/admin/escay-labels/*`, `admin/lib/print-labels.ts`.
 
 - **Koli ağırlığı (2026-11-11):** katalogdaki 24 varyantın hiçbirinde ağırlık yok; her paket 0,5 kg
   sayılıyordu (5000 gr çay DHL'e 1 kg gidiyordu). Artık ağırlık varyant adındaki gramajdan okunur
@@ -211,7 +216,7 @@ parça barkodu `ESC65_PARCA1`, desi/kg tam sayı ≥1, telefon 10 hane (5xx → 
 | 31 | İptal, barkodsuz | `cancelorder`; DHL'de yoksa iptal sayılır | ✓ |
 | 32 | İptal, barkodlu | `cancelshipment` → `cancelorder` | ✓ |
 | 33 | İptal reddedildi (şube kabul etti / gün geçti) | Strict (reship) fırlatır, kayıt değişmez; normal iptal uyarıyla geçer | ✓ |
-| 34 | Etiket ZPL / PDF | ZPL doğrudan; PDF yalnız `DHL_LABEL_PDF=labelary` | ✓ |
+| 34 | Etiket ZPL / PDF | PDF bizde çizilir (varsayılan); ZPL dosyası `DHL_LABEL_FORMAT=zpl` ya da "ZPL indir" | ✓ |
 | 35 | Etiket yok (bekliyor / kayıp) | nedenini söyleyen hata | ✓ |
 | 36 | Kodlu iade | `createReturnOrder`, gönderici müşteri, ücret bizde (2); kod = iade referansı; etiket linki mailde | ✓ |
 | 37 | Aynı iade tekrar | 3002 → aynı kod | ✓ |

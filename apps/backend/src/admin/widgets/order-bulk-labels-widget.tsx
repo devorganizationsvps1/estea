@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { ORDER_STATUS_BADGE, resolveOrderTimeline, type OrderTimelineInput } from "../lib/order-timeline"
 import { InlineConfirm, type ConfirmSpec } from "../components/inline-confirm"
 import { formatDateTime } from "../lib/dates"
-import { printOrderLabels, skippedLabelsMessage } from "../lib/print-labels"
+import { downloadOrderZpl, printOrderLabels, skippedLabelsMessage } from "../lib/print-labels"
 import { usePersistedState, useScrollRestore } from "../lib/persisted-state"
 import { itemLines, parcelSummary, type ListItem } from "../lib/order-items-summary"
 
@@ -195,7 +195,7 @@ const OrderBulkLabelsWidget = () => {
   const [paymentFilter, setPaymentFilter] = usePersistedState<PaymentFilter>("bulk-labels:payment", "any")
   const [shipFilter, setShipFilter] = usePersistedState<ShipFilter>("bulk-labels:ship", "any")
   const [selected, setSelected] = usePersistedState<Set<string>>("bulk-labels:selected", () => new Set())
-  const [busy, setBusy] = useState<"label" | "slip" | "reship" | "ship" | "deliver" | null>(null)
+  const [busy, setBusy] = useState<"label" | "slip" | "zpl" | "reship" | "ship" | "deliver" | null>(null)
   const [reshipProgress, setReshipProgress] = useState("")
   const [statusProgress, setStatusProgress] = useState("")
   const [open, setOpen] = usePersistedState("bulk-labels:open", false)
@@ -269,6 +269,20 @@ const OrderBulkLabelsWidget = () => {
     })
 
   const toggleAll = () => setSelected(allSelected ? new Set() : new Set(visibleIds))
+
+  const downloadZpl = async () => {
+    if (!selectedIds.length) return
+    setBusy("zpl")
+    try {
+      const count = await downloadOrderZpl(selectedIds)
+      if (!count) toast.warning("Seçilen siparişlerde DHL etiketi (ZPL) yok.")
+      refetch()
+    } catch (err) {
+      toast.error((err as Error).message || "ZPL alınamadı")
+    } finally {
+      setBusy(null)
+    }
+  }
 
   const print = async (withSlip: boolean) => {
     if (!selectedIds.length) return
@@ -489,6 +503,16 @@ const OrderBulkLabelsWidget = () => {
                 onClick={() => print(false)}
               >
                 Yalnız etiket ({selectedIds.length})
+              </Button>
+              <Button
+                size="small"
+                variant="transparent"
+                disabled={!selectedIds.length || busy !== null}
+                isLoading={busy === "zpl"}
+                onClick={downloadZpl}
+                title="Termal yazıcıya doğrudan basmak için DHL etiketini .zpl dosyası olarak indirir"
+              >
+                ZPL indir ({selectedIds.length})
               </Button>
               <Button
                 size="small"

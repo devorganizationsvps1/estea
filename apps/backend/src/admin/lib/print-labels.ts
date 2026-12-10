@@ -2,9 +2,10 @@
  * Etiket yazdırma — pencere tıklama anında açılır (popup engelleyici), içerik
  * yetkili fetch ile alınıp blob URL olarak yüklenir.
  *
- * DHL etiketi ZPL: önce `format=zpl` ile tek .zpl dosyası indirilir (yazıcıya doğrudan,
- * tam boy; kurulum docs/DHL-APIZONE.md → "Etiket baskısı (ZPL)"). PDF penceresi yalnız
- * fiş istenmişse ya da ZPL'i olmayan sipariş kaldıysa dolar; yoksa kapanır.
+ * DHL etiketi varsayılan olarak PDF'in içinde (sunucuda 1:1 çizilir, lib/zpl-pdf.ts): pencere
+ * açılır, tek "Yazdır" ile etiket ve fiş basılır, dosya inmez. Sunucu `DHL_LABEL_FORMAT=zpl`
+ * kipindeyse önce `format=zpl` ile .zpl dosyası iner (yazıcıya doğrudan; kurulum
+ * docs/DHL-APIZONE.md → "Etiket baskısı (ZPL)"). "ZPL indir" her kipte dosyayı indirir.
  */
 
 async function errorMessage(res: Response): Promise<string> {
@@ -85,6 +86,16 @@ async function printLabels(basePath: string, withSlip: boolean): Promise<string[
 export async function printOrderLabels(orderIds: string[], withSlip = false): Promise<string[]> {
   const ids = encodeURIComponent(orderIds.join(","))
   return printLabels(`/admin/escay-labels/orders?ids=${ids}`, withSlip)
+}
+
+/** DHL etiketlerini .zpl dosyası olarak indirir (kipten bağımsız). Dosyaya giren sipariş sayısı. */
+export async function downloadOrderZpl(orderIds: string[]): Promise<number> {
+  const ids = encodeURIComponent(orderIds.join(","))
+  const res = await fetch(`/admin/escay-labels/orders?ids=${ids}&format=zpl&download=1`, { credentials: "include" })
+  if (!res.ok && res.status !== 204) throw new Error(await errorMessage(res))
+  const count = Number(res.headers.get("X-Escay-Zpl-Count") || 0)
+  if (res.status === 200 && count > 0) download(await res.blob(), fileNameFrom(res, "dhl-etiket.zpl"))
+  return count
 }
 
 /** Uyarı metni: kargo etiketi alınamayan siparişler. */
