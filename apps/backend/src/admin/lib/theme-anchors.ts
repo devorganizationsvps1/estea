@@ -18,4 +18,6 @@ export const DASHBOARD_CLASS_ANCHORS = [
   { use: "menü ikon kutusu", classes: ["shadow-borders-base"] },
   // Kenar çubuğu menü sütunu (menü sırası CSS order ile verilir)
   { use: "menü sütunu", classes: ["flex-col", "gap-y-1"] },
+  // Geri düğmesinin yerleştiği üst çubuk (widgets/back-nav.tsx: main'in önündeki çubuk)
+  { use: "üst çubuk", classes: ["grid", "w-full", "grid-cols-2", "border-b", "p-3"] },
 ] as const
