@@ -36,6 +36,17 @@ type TrackingEntry = {
   url?: string | null
 }
 
+/** Kargo firmasından gelen bağlantı: yalnız https (javascript:/data: vb. href'e girmesin). */
+function safeTrackingUrl(raw: string | null | undefined): string | null {
+  const v = raw?.trim()
+  if (!v) return null
+  try {
+    return new URL(v).protocol === "https:" ? v : null
+  } catch {
+    return null
+  }
+}
+
 function collectTrackingEntries(
   fulfillments: NonNullable<OrderDetailView["fulfillments"]>
 ): TrackingEntry[] {
@@ -43,7 +54,7 @@ function collectTrackingEntries(
 
   for (const [fi, f] of fulfillments.entries()) {
     const provider = f.data?.carrier_name || null
-    const dataUrl = f.data?.tracking_url?.trim() || null
+    const dataUrl = safeTrackingUrl(f.data?.tracking_url)
     const dataNumber = f.data?.tracking_number || null
     const labels = f.labels || []
 
@@ -60,7 +71,7 @@ function collectTrackingEntries(
     }
 
     for (const [li, label] of labels.entries()) {
-      const url = label.tracking_url?.trim() || dataUrl
+      const url = safeTrackingUrl(label.tracking_url) || dataUrl
       const number = label.tracking_number || dataNumber
       if (!url && !number) continue
       entries.push({

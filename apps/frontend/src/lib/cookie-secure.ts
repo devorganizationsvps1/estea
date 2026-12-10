@@ -13,6 +13,7 @@ export function cookieSecureFlag(): boolean {
   for (const key of [
     "NEXT_PUBLIC_BASE_URL",
     "NEXT_PUBLIC_SITE_URL",
+    "SITE_URL",
     "STOREFRONT_URL",
     "MEDUSA_STOREFRONT_URL",
   ]) {

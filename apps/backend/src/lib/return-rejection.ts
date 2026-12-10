@@ -12,6 +12,7 @@ import {
 import { resolveLocking } from "../modules/paytr/order-guards"
 import { recordOpsEvent } from "./ops-events"
 import { cancelCarrierReturnCode, ReturnInTransitError, type ReturnCodeCancelResult } from "./return-code-cancel"
+import { withOrderMoneyLock } from "./order-money-lock"
 import { returnLockKey } from "./return-lock"
 import {
   newSendBack,
@@ -109,10 +110,24 @@ export async function rejectStoreReturn(
   scope: MedusaContainer,
   input: RejectReturnInput
 ): Promise<RejectReturnResult> {
-  return resolveLocking(scope).execute(returnLockKey(input.return_id), () => run(scope, input), {
-    timeout: 60,
-    ttl: 240,
-  })
+  // İade kilidi → sipariş para kilidi (kabulle aynı sıra): süren bir para iadesi ya da
+  // değişim gönderimi bitmeden ret yazılmaz; ret, işlemdeki iadeyi "başarılı" görür.
+  return resolveLocking(scope).execute(
+    returnLockKey(input.return_id),
+    async () => {
+      const orderId = await orderIdOfReturn(scope, input.return_id)
+      return orderId
+        ? withOrderMoneyLock(scope, orderId, () => run(scope, input))
+        : run(scope, input)
+    },
+    { timeout: 60, ttl: 240 }
+  )
+}
+
+async function orderIdOfReturn(scope: MedusaContainer, returnId: string): Promise<string | undefined> {
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data } = await query.graph({ entity: "return", fields: ["id", "order_id"], filters: { id: returnId } })
+  return (data?.[0] as { order_id?: string } | undefined)?.order_id
 }
 
 async function run(scope: MedusaContainer, input: RejectReturnInput): Promise<RejectReturnResult> {

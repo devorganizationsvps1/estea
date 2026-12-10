@@ -23,6 +23,7 @@ import {
   EXCHANGE_NOTHING_ACCEPTED,
 } from "./exchange-plan"
 import { errorText, recordOpsEvent } from "./ops-events"
+import { withOrderMoneyLock } from "./order-money-lock"
 import { processReturnRefund } from "./return-refund"
 import { isReturnRejected } from "./return-rejection"
 
@@ -217,6 +218,21 @@ async function saveExchange(container: MedusaContainer, returnId: string, patch:
   return next
 }
 
+/**
+ * Değişim kaydını değiştiren işler, para iadesiyle aynı sipariş kilidinde (Redis, süreçler
+ * arası) çalışır: iki sekmeden "İade et" ile "Değişime çevir" aynı anda basılırsa biri
+ * diğerinin sonucunu görür; müşteri hem parayı hem yeni ürünü almaz. Kilit tekrar girişli
+ * değil: kilit içinden yalnız *Locked/Unlocked yardımcıları çağrılır.
+ */
+async function withReturnOrderLock<T>(
+  container: MedusaContainer,
+  returnId: string,
+  job: () => Promise<T>
+): Promise<T> {
+  const { order_id } = await loadReturn(container, returnId)
+  return withOrderMoneyLock(container, order_id, job)
+}
+
 const isReceived = (status?: string | null) => status === "received" || status === "partially_received"
 
 /**
@@ -225,6 +241,13 @@ const isReceived = (status?: string | null) => status === "received" || status =
  * İade teslim alınmışsa gönderi hemen açılır.
  */
 export async function convertReturnToExchange(
+  container: MedusaContainer,
+  input: { return_id: string; items: { item_id: string; variant_id: string; quantity?: number }[]; actor: string | null }
+): Promise<{ exchange: ExchangeMeta; shipped?: Awaited<ReturnType<typeof shipExchange>> }> {
+  return withReturnOrderLock(container, input.return_id, () => convertUnlocked(container, input))
+}
+
+async function convertUnlocked(
   container: MedusaContainer,
   input: { return_id: string; items: { item_id: string; variant_id: string; quantity?: number }[]; actor: string | null }
 ): Promise<{ exchange: ExchangeMeta; shipped?: Awaited<ReturnType<typeof shipExchange>> }> {
@@ -267,7 +290,7 @@ export async function convertReturnToExchange(
   })
 
   if (isReceived(ret.status)) {
-    return { exchange, shipped: await shipExchange(container, { return_id: ret.id, actor: input.actor }) }
+    return { exchange, shipped: await shipLocked(container, { return_id: ret.id, actor: input.actor }) }
   }
   return { exchange }
 }
@@ -286,6 +309,14 @@ const shipping = new Set<string>()
  * 2) yalnız bu kalemler için kargo gönderisi.
  */
 export async function shipExchange(
+  container: MedusaContainer,
+  input: { return_id: string; actor: string | null }
+): Promise<{ ok: true; fulfillment_id?: string; skipped?: string } | { ok: false; message: string }> {
+  return withReturnOrderLock(container, input.return_id, () => shipLocked(container, input))
+}
+
+/** Sipariş kilidi çağıranda. Set: aynı süreçte kilit beklemeden ikinci tıklamayı reddeder. */
+async function shipLocked(
   container: MedusaContainer,
   input: { return_id: string; actor: string | null }
 ): Promise<{ ok: true; fulfillment_id?: string; skipped?: string } | { ok: false; message: string }> {
@@ -456,17 +487,21 @@ export async function cancelExchange(
   container: MedusaContainer,
   input: { return_id: string; actor: string | null; refund?: boolean }
 ): Promise<{ exchange: ExchangeMeta; refund?: Awaited<ReturnType<typeof processReturnRefund>> }> {
-  const ret = await loadReturn(container, input.return_id)
-  const exchange = readExchange(ret.metadata)
-  if (!exchange || exchange.status === "canceled") throw new Error("Aktif değişim yok.")
-  if (exchange.new_item_ids?.length) {
-    throw new Error("Yeni ürün siparişe eklendi; değişim iptal edilemez. Gönderiyi sipariş sayfasından iptal edin.")
-  }
-  const next = await saveExchange(container, ret.id, {
-    status: "canceled",
-    canceled_at: new Date().toISOString(),
-    canceled_by: input.actor,
+  const { ret, next } = await withReturnOrderLock(container, input.return_id, async () => {
+    const ret = await loadReturn(container, input.return_id)
+    const exchange = readExchange(ret.metadata)
+    if (!exchange || exchange.status === "canceled") throw new Error("Aktif değişim yok.")
+    if (exchange.new_item_ids?.length) {
+      throw new Error("Yeni ürün siparişe eklendi; değişim iptal edilemez. Gönderiyi sipariş sayfasından iptal edin.")
+    }
+    const next = await saveExchange(container, ret.id, {
+      status: "canceled",
+      canceled_at: new Date().toISOString(),
+      canceled_by: input.actor,
+    })
+    return { ret, next }
   })
+  // Para iadesi kendi kilidini alır (kilit bırakıldıktan sonra; tekrar girişli değil).
   if (input.refund && isReceived(ret.status)) {
     return { exchange: next, refund: await processReturnRefund(container, { return_id: ret.id, order_id: ret.order_id }) }
   }
@@ -480,6 +515,13 @@ export async function cancelExchange(
  * kargo kaydı iptal edilir, yeni gönderi açılır.
  */
 export async function reshipExchange(
+  container: MedusaContainer,
+  input: { return_id: string; actor: string | null }
+): Promise<Awaited<ReturnType<typeof shipExchange>>> {
+  return withReturnOrderLock(container, input.return_id, () => reshipUnlocked(container, input))
+}
+
+async function reshipUnlocked(
   container: MedusaContainer,
   input: { return_id: string; actor: string | null }
 ): Promise<Awaited<ReturnType<typeof shipExchange>>> {
@@ -499,7 +541,7 @@ export async function reshipExchange(
     shipment_at: undefined,
     label_printed_at: undefined,
   })
-  return shipExchange(container, input)
+  return shipLocked(container, input)
 }
 
 /** Değişim etiketi basıldı (Değişimler sayfası / sipariş sayfası). */

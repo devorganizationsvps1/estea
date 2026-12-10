@@ -5,6 +5,7 @@ import {
 } from "@medusajs/framework/http"
 import { z } from "@medusajs/framework/zod"
 import {
+  adminLoginRateLimit,
   authLoginRateLimit,
   authPasswordResetRequestRateLimit,
   authPasswordUpdateRateLimit,
@@ -57,7 +58,12 @@ import {
 import { ensureReturnReceiveLocation } from "./admin/returns/ensure-location"
 import { markPendingBankTransfersInList } from "./admin/orders/bank-transfer-list-status"
 import { filterOrdersByStatus } from "./admin/orders/status-filter"
-import { blockNativeOrderAction, NATIVE_BLOCKED } from "./admin/_native-block"
+import {
+  blockNativeOrderAction,
+  blockStoreNativeAction,
+  NATIVE_BLOCKED,
+  STORE_NATIVE_BLOCKED,
+} from "./admin/_native-block"
 
 const StoreOrderLookup = z
   .object({
@@ -188,10 +194,26 @@ export default defineMiddlewares({
       methods: ["POST"],
       middlewares: [authPasswordUpdateRateLimit],
     },
+    // Medusa giriş rotası GET'i de aynı işleyiciyle (JSON gövdeli) kabul ediyor: ikisi de sınırlı.
     {
       matcher: "/auth/customer/emailpass",
-      methods: ["POST"],
+      methods: ["GET", "POST"],
       middlewares: [authLoginRateLimit],
+    },
+    {
+      matcher: "/auth/user/emailpass/reset-password",
+      methods: ["POST"],
+      middlewares: [authPasswordResetRequestRateLimit],
+    },
+    {
+      matcher: "/auth/user/emailpass/update",
+      methods: ["POST"],
+      middlewares: [authPasswordUpdateRateLimit],
+    },
+    {
+      matcher: "/auth/user/emailpass",
+      methods: ["GET", "POST"],
+      middlewares: [adminLoginRateLimit],
     },
     {
       matcher: "/store/orders/:id",
@@ -253,6 +275,11 @@ export default defineMiddlewares({
       matcher: b.matcher,
       methods: b.methods,
       middlewares: [blockNativeOrderAction(b.use)],
+    })),
+    ...STORE_NATIVE_BLOCKED.map((b) => ({
+      matcher: b.matcher,
+      methods: b.methods,
+      middlewares: [blockStoreNativeAction],
     })),
     {
       matcher: "/admin/returns/:id/accept",

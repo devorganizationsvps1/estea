@@ -1,11 +1,15 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { transferCartToCustomer } from "../cart"
+import { cookies } from "next/headers"
+import { clearCartIdCookie, transferCartToCustomer } from "../cart"
+import { clearPendingCheckoutItems } from "../pending-checkout"
 import { sdk } from "../medusa"
 import {
   AUTH_PASSWORD_MIN_LENGTH,
   FORGOT_PASSWORD_SUCCESS_MESSAGE,
+  LAST_ORDER_EMAIL_COOKIE,
+  LAST_ORDER_ID_COOKIE,
   MEMBERSHIP_TERMS_REQUIRED_MESSAGE,
   authPasswordTooShortMessage,
   membershipConsentMetadata,
@@ -179,6 +183,13 @@ export async function loginAction(
 export async function logoutAction() {
   await clearAuthToken()
   await clearVerifyToken()
+  // Sepet müşteriye bağlı: e-posta, adres, VKN/TCKN taşır. Ortak cihazda bir sonraki
+  // kişi /odeme'de görmesin; son sipariş çerezleri de aynı nedenle silinir.
+  await clearCartIdCookie()
+  await clearPendingCheckoutItems()
+  const jar = await cookies()
+  jar.delete(LAST_ORDER_EMAIL_COOKIE)
+  jar.delete(LAST_ORDER_ID_COOKIE)
   redirect("/")
 }
 

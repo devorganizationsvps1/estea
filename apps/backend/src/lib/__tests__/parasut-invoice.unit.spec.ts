@@ -2,7 +2,11 @@ import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { PARASUT_MODULE } from "../../modules/parasut"
 import ParasutModuleService from "../../modules/parasut/service"
 import {
+  estimateGrossFromParasutLines,
+  grossToNet,
   issueSalesInvoiceForOrder,
+  lineDiscountPerUnitNet,
+  shippingDiscountGross,
   shippingVatRateOf,
   totalDriftAllowed,
 } from "../parasut-invoice"
@@ -506,6 +510,84 @@ describe("issueSalesInvoiceForOrder", () => {
     expect(api.count("POST /42/contacts")).toBe(0)
   })
 
+  it("ücretsiz kargo promosyonu: kargo indirimi fatura indirimine girmez, fatura kesilir", async () => {
+    // 2 × 89,90 + 149,90 kargo, kargo %100 indirimli: müşteri 179,80 öder.
+    // Medusa discount_total kargo indirimini içerir; eskiden ikinci kez düşülüp fatura 29,90 çıkıyordu.
+    const order = baseOrder({
+      total: 179.8,
+      discount_total: 149.9,
+      shipping_total: 0,
+      original_shipping_total: 149.9,
+      items: [
+        {
+          id: "item_1",
+          title: "Papatya Çayı",
+          detail: { quantity: 2 },
+          unit_price: 89.9,
+          is_tax_inclusive: true,
+          variant_sku: "ESC-PAPATYA-BP",
+          variant_id: "var_1",
+          discount_total: 0,
+          tax_lines: [{ rate: 1 }],
+        },
+      ],
+      payment_collections: [
+        { payments: [{ captures: [{ amount: 179.8, created_at: "2026-11-20T09:00:00Z" }], refunds: [] }] },
+      ],
+    })
+    const { scope } = makeScope(order)
+    const api = mockParasut()
+    const result = await issueSalesInvoiceForOrder(scope, "order_1")
+
+    expect(result.ok).toBe(true)
+    expect(invoiceOf(order).status).toBe("issued")
+    const sales = api.calls.find((c) => c.method === "POST" && c.path === "/42/sales_invoices")!
+    expect(sales.body.data.attributes.invoice_discount_value).toBeUndefined()
+    const details = sales.body.data.relationships.details.data
+    // Kargo 0 TL: kargo satırı yok, yalnız çay
+    expect(details).toHaveLength(1)
+    expect(details[0].attributes).toMatchObject({ quantity: 2, unit_price: 89.01, vat_rate: 1 })
+  })
+
+  it("çok adetli yüzde indirim: adet başı yuvarlama payı aşılmaz, fatura kesilir", async () => {
+    // 17 × 129,90, %5 indirim (110,415 TL, Medusa yuvarlamaz): sipariş 2.097,89 TL.
+    // Eski hesapta fatura 2.097,66 çıkıyor, fark payı aşıp fatura reddediliyordu.
+    const order = baseOrder({
+      total: 2097.89,
+      discount_total: 110.415,
+      shipping_total: 0,
+      original_shipping_total: 0,
+      items: [
+        {
+          id: "item_1",
+          title: "Papatya Çayı",
+          detail: { quantity: 17 },
+          unit_price: 129.9,
+          is_tax_inclusive: true,
+          variant_sku: "ESC-PAPATYA-BP",
+          variant_id: "var_1",
+          discount_total: 110.415,
+          tax_lines: [{ rate: 1 }],
+        },
+      ],
+      payment_collections: [
+        { payments: [{ captures: [{ amount: 2097.89, created_at: "2026-11-20T09:00:00Z" }], refunds: [] }] },
+      ],
+    })
+    const { scope } = makeScope(order)
+    const api = mockParasut()
+    const result = await issueSalesInvoiceForOrder(scope, "order_1")
+
+    expect(result.ok).toBe(true)
+    const sales = api.calls.find((c) => c.method === "POST" && c.path === "/42/sales_invoices")!
+    const [tea] = sales.body.data.relationships.details.data
+    expect(tea.attributes).toMatchObject({ quantity: 17, unit_price: 128.61, discount_type: "amount" })
+    // (128,61 − indirim) × 17 × 1,01 siparişten adet başı yarım kuruştan az sapar
+    const net = (tea.attributes.unit_price - tea.attributes.discount_value) * 17
+    expect(Math.abs(net * 1.01 - 2097.89)).toBeLessThan(17 * 0.006)
+    expect(sales.body.data.attributes.invoice_discount_value).toBeUndefined()
+  })
+
   it("Paraşüt'te ürün yoksa ve oluşturma kapalıysa fatura açılmaz", async () => {
     const order = baseOrder()
     const { scope } = makeScope(order, { ...LIVE, productCreate: "false" })
@@ -663,6 +745,48 @@ describe("yardımcılar", () => {
     expect(shippingVatRateOf({ shipping_methods: [{ tax_lines: [{ rate: 10 }] }] }, 20)).toBe(10)
     expect(shippingVatRateOf({ shipping_methods: [{ tax_lines: [] }] }, 20)).toBe(20)
     expect(shippingVatRateOf({}, 20)).toBe(20)
+  })
+
+  it("kargo indirimi: original_shipping_total − shipping_total; alan yoksa 0", () => {
+    expect(shippingDiscountGross({ original_shipping_total: 149.9, shipping_total: 0 })).toBe(149.9)
+    expect(shippingDiscountGross({ original_shipping_total: 149.9, shipping_total: 99.9 })).toBe(50)
+    expect(shippingDiscountGross({ shipping_total: 0 })).toBe(0)
+  })
+
+  it("satır indirimi: çok adette her kombinasyonda fatura sipariş toplamını tutar", () => {
+    let checked = 0
+    for (const vat of [1, 20]) {
+      for (const unitGross of [35, 89.9, 89.95, 129.9, 249.9, 999.99]) {
+        for (const pct of [3, 5, 10, 15, 33]) {
+          for (let qty = 1; qty <= 40; qty++) {
+            const disc = (unitGross * qty * pct) / 100
+            const orderTotal = Math.round((unitGross * qty - disc) * 100) / 100
+            const unit = grossToNet(unitGross, vat)
+            const discountValue = lineDiscountPerUnitNet({
+              unitNet: unit,
+              rawUnit: unitGross,
+              lineDiscountGross: disc,
+              quantity: qty,
+              vatRate: vat,
+              taxExclusive: false,
+            })
+            const estimated = estimateGrossFromParasutLines({
+              lines: [{ description: "x", quantity: qty, unitPrice: unit, vatRate: vat, discountValue }],
+            })
+            expect(totalDriftAllowed(estimated, orderTotal, qty)).toBe(true)
+            checked++
+          }
+        }
+      }
+    }
+    expect(checked).toBe(2400)
+  })
+
+  it("satır indirimi yoksa ya da sıfırsa indirim gönderilmez", () => {
+    const base = { unitNet: 34.65, rawUnit: 35, quantity: 3, vatRate: 1, taxExclusive: false }
+    expect(lineDiscountPerUnitNet({ ...base, lineDiscountGross: 0 })).toBeUndefined()
+    // 3 × 35, 10,50 indirim → ödenen 31,50 brüt = 31,19 net; 34,65 − 31,19 = 3,46
+    expect(lineDiscountPerUnitNet({ ...base, lineDiscountGross: 10.5 })).toBe(3.46)
   })
 
   it("toplam farkı: adet başına 1 kuruş yuvarlama kabul, fazlası ret", () => {

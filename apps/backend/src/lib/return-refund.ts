@@ -255,13 +255,24 @@ async function markReturnRefund(
   refundMeta: ReturnRefundMeta
 ) {
   const orderModule = scope.resolve(Modules.ORDER)
+  // Taze oku: PayTR çağrısı sürerken başka bir iş (geri gönderim, kod yenileme) aynı
+  // iadenin metadata'sına yazmış olabilir; eski kopya onu silmesin.
+  const query = scope.resolve(ContainerRegistrationKeys.QUERY)
+  const { data: fresh } = await query.graph({
+    entity: "return",
+    fields: ["id", "metadata"],
+    filters: { id: returnId },
+  })
+  const latestMeta =
+    (fresh?.[0] as { metadata?: Record<string, unknown> | null } | undefined)?.metadata ??
+    existingMeta
 
   await orderModule.updateReturns([
     {
       selector: { id: returnId },
       data: {
         metadata: {
-          ...(existingMeta || {}),
+          ...(latestMeta || {}),
           paytr_refund: refundMeta,
         },
       },

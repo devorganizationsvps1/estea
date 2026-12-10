@@ -34,6 +34,7 @@ import {
   LAST_ORDER_COOKIE_OPTIONS,
 } from "./auth/constants"
 import { getAuthToken } from "./auth/session"
+import { clientIpFrom } from "./client-ip"
 import { sdk } from "./medusa"
 import { isSafePaytrIframeToken } from "./paytr-iframe-token"
 import {
@@ -60,16 +61,10 @@ function errMessage(e: unknown, fallback: string) {
   return fallback
 }
 
-/** PayTR get-token için müşteri IP'si (proxy arkasında x-forwarded-for). */
+/** PayTR get-token için müşteri IP'si: Traefik'in yazdığı X-Real-Ip önce (XFF ilk girdisi istemciden gelebilir). */
 async function clientIpForPaytr(): Promise<string | undefined> {
   const h = await headers()
-  const forwarded = h.get("x-forwarded-for")
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim()
-    if (first) return first
-  }
-  const realIp = h.get("x-real-ip")?.trim()
-  return realIp || undefined
+  return clientIpFrom((name) => h.get(name))
 }
 
 async function requireCartId() {

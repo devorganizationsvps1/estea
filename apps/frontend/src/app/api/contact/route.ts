@@ -23,6 +23,11 @@ function rateLimited(key: string): boolean {
 }
 
 export async function POST(req: NextRequest) {
+  // Başka sitelerden "basit" (text/plain, form) CORS isteğiyle ziyaretçi tarayıcısı üzerinden gönderimi kes.
+  if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return NextResponse.json({ ok: false, message: "Geçersiz istek." }, { status: 415 })
+  }
+
   if (rateLimited(clientKey(req))) {
     return NextResponse.json(
       { ok: false, message: "Çok fazla istek. Lütfen sonra tekrar deneyin." },

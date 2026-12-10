@@ -47,3 +47,11 @@ export const authPasswordUpdateRateLimit = createRateLimiter({
   ),
   message: AUTH_MSG,
 })
+
+/** Admin girişi (/auth/user/emailpass): müşteri girişinden ayrı, daha sıkı sayaç. */
+export const adminLoginRateLimit = createRateLimiter({
+  name: "auth-admin-login",
+  maxAttempts: Number(process.env.ADMIN_LOGIN_RATE_MAX || 10),
+  windowMs: Number(process.env.ADMIN_LOGIN_RATE_WINDOW_MS || 15 * 60 * 1000),
+  message: AUTH_MSG,
+})

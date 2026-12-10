@@ -107,14 +107,62 @@ export function netToGross(net: number, vatRatePercent: number): number {
   return roundMoney(n * (1 + r / 100))
 }
 
+/** Satır indirimi (KDV dahil), yuvarlanmadan: Medusa promosyon tutarlarını kuruşa yuvarlamaz. */
+function lineDiscountRaw(item: {
+  discount_total?: unknown
+  adjustments?: { amount?: unknown }[] | null
+}): number {
+  const fromTotal = asNumber(item.discount_total)
+  if (fromTotal > 0) return fromTotal
+  return (item.adjustments || []).reduce((s, a) => s + Math.abs(asNumber(a.amount)), 0)
+}
+
 function lineDiscountAmount(item: {
   discount_total?: unknown
   adjustments?: { amount?: unknown }[] | null
 }): number {
-  const fromTotal = toParasutAmount(item.discount_total)
-  if (fromTotal > 0) return fromTotal
+  return roundMoney(lineDiscountRaw(item))
+}
+
+/**
+ * Paraşüt'e giden adet başı satır indirimi (KDV hariç). İndirim ve KDV hariç birim fiyat
+ * ayrı ayrı yuvarlanınca adet başı hata 1 kuruşu aşıyordu (17 × 129,90 TL %5 indirimde
+ * fatura 23 kuruş tutmadı). İndirim, "birim − indirim" ödenen KDV hariç birim fiyatın tek
+ * yuvarlaması olacak şekilde seçilir; adet başı sapma yarım kuruş + KDV'yi geçmez.
+ */
+export function lineDiscountPerUnitNet(input: {
+  /** Paraşüt'e giden KDV hariç birim fiyat (yuvarlanmış) */
+  unitNet: number
+  /** Siparişteki birim fiyat (KDV dahil, KDV hariç fiyatta KDV hariç) */
+  rawUnit: number
+  /** Satır indirimi toplamı, KDV dahil, yuvarlanmamış */
+  lineDiscountGross: number
+  quantity: number
+  vatRate: number
+  taxExclusive: boolean
+}): number | undefined {
+  const { unitNet, rawUnit, lineDiscountGross, quantity, vatRate, taxExclusive } = input
+  if (!(lineDiscountGross > 0) || !(quantity > 0)) return undefined
+  const factor = 1 + Math.max(0, vatRate) / 100
+  const discountPerUnitGross = lineDiscountGross / quantity
+  const paidNetPerUnit = taxExclusive
+    ? rawUnit - discountPerUnitGross / factor
+    : (rawUnit - discountPerUnitGross) / factor
+  const discount = roundMoney(unitNet - roundMoney(paidNetPerUnit))
+  return discount > 0 ? discount : undefined
+}
+
+/**
+ * Kargo indirimi (KDV dahil). Medusa `discount_total` kargo indirimini de içerir, `shipping_total`
+ * ise indirim sonrası tutardır; ikisinden de düşülürse ücretsiz kargo promosyonu iki kez sayılır.
+ */
+export function shippingDiscountGross(order: {
+  original_shipping_total?: unknown
+  shipping_total?: unknown
+}): number {
+  if (order.original_shipping_total == null) return 0
   return roundMoney(
-    (item.adjustments || []).reduce((s, a) => s + Math.abs(asNumber(a.amount)), 0)
+    Math.max(0, asNumber(order.original_shipping_total) - asNumber(order.shipping_total))
   )
 }
 
@@ -357,6 +405,8 @@ async function issueUnderLock(
       "total",
       "discount_total",
       "shipping_total",
+      // Kargo indirimi = original_shipping_total − shipping_total (discount_total'dan ayrılır)
+      "original_shipping_total",
       "items.id",
       "items.title",
       "items.quantity",
@@ -422,6 +472,7 @@ async function issueUnderLock(
         total?: unknown
         discount_total?: unknown
         shipping_total?: unknown
+        original_shipping_total?: unknown
         items?: {
           id: string
           title?: string | null
@@ -709,11 +760,14 @@ async function issueUnderLock(
       // Vergi satırı yoksa siparişe KDV eklenmemiştir; fiyat KDV dahil sayılır.
       const taxExclusive = item.is_tax_inclusive === false && Boolean(item.tax_lines?.length)
       const unit = taxExclusive ? rawUnit : grossToNet(rawUnit, vatRate)
-      const lineDiscountGross = lineDiscountAmount(item)
-      const discountValue =
-        lineDiscountGross > 0
-          ? grossToNet(roundMoney(lineDiscountGross / qty), vatRate)
-          : undefined
+      const discountValue = lineDiscountPerUnitNet({
+        unitNet: unit,
+        rawUnit,
+        lineDiscountGross: lineDiscountRaw(item),
+        quantity: qty,
+        vatRate,
+        taxExclusive,
+      })
       return {
         description: item.title || item.variant_sku || "Ürün",
         quantity: qty,
@@ -731,8 +785,12 @@ async function issueUnderLock(
     const itemsDiscountSumGross = roundMoney(
       (order.items || []).reduce((s, item) => s + lineDiscountAmount(item), 0)
     )
+    // Kargo indirimi faturada zaten indirimli kargo satırında: fatura indirimine girmez.
     const residualOrderDiscountGross = roundMoney(
-      Math.max(0, toParasutAmount(order.discount_total) - itemsDiscountSumGross)
+      Math.max(
+        0,
+        toParasutAmount(order.discount_total) - itemsDiscountSumGross - shippingDiscountGross(order)
+      )
     )
     const residualOrderDiscountNet =
       residualOrderDiscountGross > 0

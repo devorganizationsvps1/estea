@@ -66,18 +66,41 @@ export function returnableQuantity(detail: Record<string, unknown> | null | unde
 }
 
 type OrderReturnRow = {
+  status?: string | null
+  canceled_at?: string | Date | null
   metadata?: Record<string, unknown> | null
-  items?: { item_id?: string | null }[] | null
+  items?: { item_id?: string | null; quantity?: unknown }[] | null
 }
 
-/** Reddedilmiş iadelerdeki sipariş kalemleri — bunlar için siteden yeni talep açılmaz. */
-export function rejectedReturnItemIds(returns: OrderReturnRow[] | null | undefined): Set<string> {
-  const ids = new Set<string>()
+/**
+ * Reddedilmiş iadelerde kilitli adet, kalem başına. Siteden yalnız reddedilen adet için
+ * yeni talep açılmaz; aynı kalemin hiç talep edilmemiş adetleri iade edilebilir kalır
+ * (3 adetten 1'i reddedilince kalan 2 kilitlenmez).
+ * Ret iadeyi iptal ettiyse Medusa adedi serbest bırakır, burada düşülür. Teslim alınmış
+ * iadenin reddinde iade iptal edilmez, adet Medusa sayaçlarında durur: ikinci kez düşülmez.
+ */
+export function rejectedReturnQuantities(
+  returns: OrderReturnRow[] | null | undefined
+): Map<string, number> {
+  const out = new Map<string, number>()
   for (const r of returns || []) {
     if (!isReturnRejected(r.metadata)) continue
-    for (const it of r.items || []) if (it.item_id) ids.add(it.item_id)
+    if (r.status !== "canceled" && !r.canceled_at) continue
+    for (const it of r.items || []) {
+      const n = asNumber(it.quantity)
+      if (!it.item_id || !(n > 0)) continue
+      out.set(it.item_id, (out.get(it.item_id) ?? 0) + n)
+    }
   }
-  return ids
+  return out
+}
+
+/** Siteden iade edilebilir adet: teslim edilen − iade süreçlerindeki − reddedilmiş. */
+export function storeReturnableQuantity(
+  detail: Record<string, unknown> | null | undefined,
+  rejectedQuantity: number
+): number {
+  return Math.max(0, returnableQuantity(detail) - Math.max(0, rejectedQuantity))
 }
 
 // Aynı sipariş için eşzamanlı talep (çift tıklama) — tek backend süreci.
@@ -182,16 +205,10 @@ async function createStoreReturnRequestUnlocked(
 
   const { data: previousReturns } = await query.graph({
     entity: "return",
-    fields: ["id", "metadata", "items.item_id"],
+    fields: ["id", "status", "canceled_at", "metadata", "items.item_id", "items.quantity"],
     filters: { order_id },
   })
-  const rejectedItems = rejectedReturnItemIds(previousReturns as OrderReturnRow[])
-  if (items.some((item) => rejectedItems.has(item.id))) {
-    throw new MedusaError(
-      MedusaError.Types.NOT_ALLOWED,
-      "Bu ürün için iade talebiniz daha önce değerlendirildi. Sorunuz varsa lütfen bizimle iletişime geçin."
-    )
-  }
+  const rejectedQty = rejectedReturnQuantities(previousReturns as OrderReturnRow[])
 
   // Aynı satır birden çok kez gönderilirse adetler toplanarak kontrol edilir;
   // aksi halde her kopya ayrı ayrı max'ı geçip daha önce iade alınmış adet tekrar istenebilir.
@@ -204,9 +221,16 @@ async function createStoreReturnRequestUnlocked(
         "Seçilen ürün bu siparişte yok."
       )
     }
-    const maxQty = returnableQuantity(line.detail)
+    const rejected = rejectedQty.get(item.id) ?? 0
+    const maxQty = storeReturnableQuantity(line.detail, rejected)
     const total = (requestedByLine.get(item.id) ?? 0) + item.quantity
     requestedByLine.set(item.id, total)
+    if (maxQty === 0 && rejected > 0) {
+      throw new MedusaError(
+        MedusaError.Types.NOT_ALLOWED,
+        "Bu ürün için iade talebiniz daha önce değerlendirildi. Sorunuz varsa lütfen bizimle iletişime geçin."
+      )
+    }
     if (item.quantity < 1 || total > maxQty) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,

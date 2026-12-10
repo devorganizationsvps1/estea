@@ -88,6 +88,7 @@ export type OrderDetailView = {
         id?: string
         status?: string | null
         created_at?: string | Date | null
+        canceled_at?: string | Date | null
         metadata?: {
           rejected?: boolean
           /** Admin'in müşteriye ilettiği iade kodu */
@@ -105,20 +106,36 @@ export type OrderDetailView = {
             error?: string | null
           } | null
         } | null
-        items?: { item_id?: string | null }[] | null
+        items?: { item_id?: string | null; quantity?: number | string | null }[] | null
       }[]
     | null
 }
 
-/** Reddedilmiş iadedeki kalemler — siteden tekrar talep açılmaz (backend ile aynı kural). */
-export function rejectedReturnItemIds(returns: OrderDetailView["returns"]): Set<string> {
-  const ids = new Set<string>()
+/**
+ * Reddedilmiş iadelerde kilitli adet, kalem başına (backend rejectedReturnQuantities ile aynı
+ * kural): yalnız reddedilen adet kilitlenir. İptal edilmemiş (teslim alınmış) iadenin reddinde
+ * adet zaten Medusa sayaçlarında durur, ikinci kez düşülmez.
+ */
+export function rejectedReturnQuantities(returns: OrderDetailView["returns"]): Map<string, number> {
+  const out = new Map<string, number>()
   for (const r of returns || []) {
     const rejected = r.metadata?.escay_rejection?.rejected === true || r.metadata?.rejected === true
     if (!rejected) continue
-    for (const it of r.items || []) if (it.item_id) ids.add(it.item_id)
+    if (r.status !== "canceled" && !r.canceled_at) continue
+    for (const it of r.items || []) {
+      const n = Number(it.quantity) || 0
+      if (!it.item_id || n <= 0) continue
+      out.set(it.item_id, (out.get(it.item_id) ?? 0) + n)
+    }
   }
-  return ids
+  return out
+}
+
+/** Herhangi bir iadesi reddedilmiş mi (boş iade formunda açıklama metni için). */
+export function hasRejectedReturn(returns: OrderDetailView["returns"]): boolean {
+  return (returns || []).some(
+    (r) => r.metadata?.escay_rejection?.rejected === true || r.metadata?.rejected === true
+  )
 }
 
 export type ReturnReason = {

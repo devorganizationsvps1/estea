@@ -15,7 +15,7 @@ import type {
   ReturnReason,
   ReturnRequestResult,
 } from "./order-types"
-import { getReturnableQuantity, rejectedReturnItemIds } from "./order-types"
+import { getReturnableQuantity, hasRejectedReturn, rejectedReturnQuantities } from "./order-types"
 import styles from "./order-detail.module.css"
 
 type QtyMap = Record<string, number>
@@ -27,18 +27,20 @@ export function OrderReturnRequest({
   order: OrderDetailView
   returnContext: OrderReturnContext
 }) {
-  const rejectedIds = useMemo(() => rejectedReturnItemIds(order.returns), [order.returns])
+  const anyRejected = useMemo(() => hasRejectedReturn(order.returns), [order.returns])
   const returnableItems = useMemo(() => {
+    // Reddedilen adet kilitli; aynı kalemin talep edilmemiş adetleri iade edilebilir
+    const rejectedQty = rejectedReturnQuantities(order.returns)
     return (order.items || [])
-      .filter((item) => item.id && !rejectedIds.has(item.id))
-      .filter((item) => item.id && getReturnableQuantity(item.detail) > 0)
+      .filter((item) => item.id)
       .map((item) => ({
         id: item.id as string,
         title: item.title || "Ürün",
         color: item.variant?.title,
-        max: getReturnableQuantity(item.detail),
+        max: Math.max(0, getReturnableQuantity(item.detail) - (rejectedQty.get(item.id as string) ?? 0)),
       }))
-  }, [order.items, rejectedIds])
+      .filter((item) => item.max > 0)
+  }, [order.items, order.returns])
 
   const [open, setOpen] = useState(false)
   // "return": para iadesi · "exchange": aynı ürün başka gramaj/çeşit (para iadesi yok)
@@ -129,7 +131,7 @@ export function OrderReturnRequest({
           İade / Değişim
         </h2>
         <p className={styles.returnLead}>
-          {rejectedIds.size > 0
+          {anyRejected
             ? "Bu siparişteki iade talebiniz değerlendirildi. Sorunuz varsa lütfen bizimle iletişime geçin."
             : "Bu siparişte iade edilebilir ürün yok. İade, ürün kargoya verildikten sonra açılabilir."}
         </p>

@@ -383,6 +383,7 @@ async function settleLocked(
   const logger = container.resolve("logger") as { info: (m: string) => void }
   let orderId: string | null = null
   let phase: "order" | "capture" = "order"
+  let paidMarkedSessionId: string | null = null
 
   try {
     const cart = await loadCart(container, checkout.cart_id)
@@ -417,6 +418,7 @@ async function settleLocked(
       }
       if (!session) throw new Error("Ödeme oturumu açılamadı.")
       await markPaytrSessionPaid(container, session.id)
+      paidMarkedSessionId = session.id
       const { result } = await completeCartWorkflow(container).run({
         input: { id: checkout.cart_id },
       })
@@ -454,6 +456,9 @@ async function settleLocked(
     return { outcome: "completed", orderId }
   } catch (err) {
     const message = describeError(err)
+    if (phase === "order" && !orderId && paidMarkedSessionId) {
+      await unmarkPaytrSessionPaid(container, paidMarkedSessionId)
+    }
     await update(container, checkout.id, {
       last_error: message.slice(0, 1000),
       retry_count: (checkout.retry_count || 0) + 1,
@@ -469,6 +474,33 @@ async function settleLocked(
         `Müşteri: ${checkout.email || "?"}.`,
     })
     return { outcome: "retry", error: message }
+  }
+}
+
+/**
+ * Sipariş oluşamadıysa oturumdaki "ödendi" işaretini geri al. Kalırsa authorizePayment
+ * oturumu ödenmiş sayar: müşteri sepeti aynı tutarda başka ürünlerle değiştirip mağaza
+ * API'sinden complete çağırır, kalem kontrolü (itemsSignature) atlanır. Yeniden deneme
+ * kontrolden geçip işareti yeniden yazar. Hata yutulur: asıl hata kaydı aşağıda.
+ */
+async function unmarkPaytrSessionPaid(container: MedusaContainer, sessionId: string): Promise<void> {
+  try {
+    const payment = resolvePaymentModule(container)
+    const session = (await payment.retrievePaymentSession(sessionId)) as {
+      id: string
+      currency_code?: string | null
+      amount?: unknown
+      data?: Record<string, unknown> | null
+    }
+    if (session.data?.paytr_status !== "success") return
+    await payment.updatePaymentSession({
+      id: session.id,
+      currency_code: String(session.currency_code || "try"),
+      amount: (session.amount as number) ?? 0,
+      data: { ...(session.data || {}), paytr_status: "pending", paytr_paid_order_retry: true },
+    })
+  } catch {
+    /* oturum silinmiş olabilir */
   }
 }
 
@@ -687,6 +719,13 @@ export async function reconcilePaytrCheckouts(
 
   const svc = service(container)
 
+  /** Kilit içinde taze kayıt: hâlâ "paid" mi (ve istenirse siparişsiz mi). */
+  const stillPaid = async (id: string, opts: { withoutOrder: boolean }): Promise<PaytrCheckoutRecord | null> => {
+    const [fresh] = (await svc.listPaytrCheckouts({ id }, { take: 1 })) as unknown as PaytrCheckoutRecord[]
+    if (!fresh || fresh.status !== "paid") return null
+    return opts.withoutOrder && fresh.order_id ? null : fresh
+  }
+
   const paid = (await svc.listPaytrCheckouts(
     { status: "paid" },
     { take: 50, order: { paid_at: "ASC" } }
@@ -698,8 +737,15 @@ export async function reconcilePaytrCheckouts(
       if (canQuery && !row.order_id) {
         const status = await query(row.merchant_oid)
         if (status.ok && status.returned_total > 0) {
-          await markRefunded(row, status.returned_total)
-          continue
+          // Kilit altında taze kayıt: callback / başka kopya bu arada siparişi açmış
+          // olabilir; açık siparişi "iade edildi" diye kapatmak elle çift iadeye yol açar.
+          const refunded = await withOidLock(row.merchant_oid, async () => {
+            const fresh = await stillPaid(row.id, { withoutOrder: true })
+            if (!fresh) return false
+            await markRefunded(fresh, status.returned_total)
+            return true
+          })
+          if (refunded) continue
         }
       }
       summary.retried++
@@ -711,13 +757,17 @@ export async function reconcilePaytrCheckouts(
       )
       const paidAt = row.paid_at ? new Date(row.paid_at).getTime() : now.getTime()
       if (result.outcome === "retry" && now.getTime() - paidAt > PAID_RETRY_MAX_AGE_MS) {
-        summary.to_review++
-        await sendToReview(
-          container,
-          row,
-          "order_create_failed",
-          `Para alındı, 3 gündür sipariş oluşturulamadı: ${result.error}. Otomatik deneme durdu; siparişi elle açın ya da PayTR panelinden iade edin. Müşteri: ${row.email || "?"}.`
-        )
+        await withOidLock(row.merchant_oid, async () => {
+          const fresh = await stillPaid(row.id, { withoutOrder: false })
+          if (!fresh) return
+          summary.to_review++
+          await sendToReview(
+            container,
+            fresh,
+            "order_create_failed",
+            `Para alındı, 3 gündür sipariş oluşturulamadı: ${result.error}. Otomatik deneme durdu; siparişi elle açın ya da PayTR panelinden iade edin. Müşteri: ${fresh.email || "?"}.`
+          )
+        })
       }
     } catch (err) {
       logger.error(`[paytr-checkout] paid retry oid=${row.merchant_oid}: ${describeError(err)}`)

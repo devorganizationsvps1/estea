@@ -58,4 +58,7 @@ export const STORE_ORDER_RETRIEVE_FIELDS = [
   "fulfillments.labels.*",
   "fulfillments.items.*",
   "returns.*",
+  // İade formu reddedilen adedi kilitler (OrderReturnRequest → rejectedReturnQuantities)
+  "returns.items.item_id",
+  "returns.items.quantity",
 ]
