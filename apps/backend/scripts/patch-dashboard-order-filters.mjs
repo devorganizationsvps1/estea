@@ -11,7 +11,6 @@ import { readdirSync, readFileSync, writeFileSync } from "fs"
 import { join } from "path"
 
 const DIST = join(process.cwd(), "node_modules", "@medusajs", "dashboard", "dist")
-const MARKER = "/* order-status-filters */"
 
 const PAYMENT = [
   ["captured", "captured"],
@@ -209,13 +208,36 @@ PATCHES.push({
   ],
 })
 
+// Sol menü: kayıtlı düzende yeri olmayan menü öğesi (sonradan eklenen sayfa,
+// ör. Paraşüt) sıra 0 alıp aramanın hemen altına fırlıyordu. Yeni sayfalar
+// sona eklensin; arama çubuğu (core:Searchbar) gibi menü dışı girişler 0'da kalır.
+PATCHES.push({
+  name: "LayoutUnorderedNavLast",
+  anchor: "function buildDisplayEntries(raw, preference, validSections) {",
+  replacements: [
+    [
+      "    const effectiveOrder = pref?.order ?? 0;\n    const hidden = pref?.hidden ?? false;",
+      '    const effectiveOrder = pref?.order ?? (entry.widgetId.includes("nav:") ? 1e9 : 0);\n    const hidden = pref?.hidden ?? false;',
+    ],
+  ],
+})
+
 const files = readdirSync(DIST).filter((f) => f.endsWith(".mjs"))
 for (const patch of PATCHES) {
   const file = files.find((f) => readFileSync(join(DIST, f), "utf8").includes(patch.anchor))
   if (!file) throw new Error(`[patch-dashboard] ${patch.name} bulunamadı — Medusa sürümü değişti mi?`)
   const path = join(DIST, file)
+  // Eski işaretçi ("/* ... */ Ad") adı yorumun dışında çıplak kod bırakıyordu
+  // → tanımsız adlarda ReferenceError. Yamalı dosyada kalmışsa düzelt.
   let source = readFileSync(path, "utf8")
-  if (source.includes(`${MARKER} ${patch.name}`)) {
+  const mark = `/* order-status-filters: ${patch.name} */`
+  const legacy = `/* order-status-filters */ ${patch.name}\n`
+  if (source.includes(legacy)) {
+    writeFileSync(path, source.replace(legacy, `${mark}\n`))
+    console.log(`[patch-dashboard] ${patch.name} işaretçisi düzeltildi (${file})`)
+    continue
+  }
+  if (source.includes(mark)) {
     console.log(`[patch-dashboard] ${patch.name} zaten yamalı (${file})`)
     continue
   }
@@ -225,6 +247,6 @@ for (const patch of PATCHES) {
     }
     source = source.replace(from, to)
   }
-  writeFileSync(path, `${MARKER} ${patch.name}\n${source}`)
+  writeFileSync(path, `${mark}\n${source}`)
   console.log(`[patch-dashboard] ${patch.name} yamalandı (${file})`)
 }
