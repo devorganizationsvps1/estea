@@ -2,12 +2,13 @@
  * Test siparişlerini panelden kaldırır. Varsayılan kuru çalışmadır: yalnız listeler.
  *
  *   # 1) Ne silineceğini gör (hiçbir şey yazmaz):
- *   npx medusa exec ./src/scripts/delete-test-orders.js 2-18
+ *   npx medusa exec ./src/scripts/delete-test-orders.js simulasyon
  *   # 2) Sil (canlıda kilit + açık onay):
  *   ESCAY_PROD_WRITE=delete-test-orders DELETE_TEST_ORDERS_APPLY=1 \
- *     npx medusa exec ./src/scripts/delete-test-orders.js 2-18
+ *     npx medusa exec ./src/scripts/delete-test-orders.js simulasyon
  *
- * Argüman: sipariş numaraları, "2-18" ya da "2,3,5" ya da ikisi birden ("2-9,11").
+ * Argüman: "simulasyon" (dhl-simulate siparişleri, metadata.escay_simulation) ya da
+ * sipariş numaraları: "2-16", "2,3,5" ya da ikisi birden ("2-9,11").
  *
  * Yaptığı (hepsi geri alınabilir yumuşak silme, deleted_at):
  * - siparişin iadeleri, değişimleri, talepleri ve sipariş kalemleri,
@@ -66,18 +67,31 @@ export function pollEventDisplayId(title: string): number | null {
   return m ? Number(m[1]) : null
 }
 
+const SIM_METADATA_KEY = "escay_simulation"
+
+/** Panelle aynı gün: UTC tarihi gece 00:00–03:00 arası siparişi bir önceki güne yazar. */
+export function trDateTime(value: string | Date): string {
+  return new Intl.DateTimeFormat("tr-TR", {
+    timeZone: "Europe/Istanbul",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value))
+}
+
 export default async function deleteTestOrders({ container, args }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const apply = process.env.DELETE_TEST_ORDERS_APPLY === "1"
 
-  const arg = (args ?? []).join(",")
-  if (!arg.trim()) throw new Error("Sipariş numaralarını verin, ör. 2-18 ya da 2,3,5")
-  const displayIds = parseDisplayIds(arg)
+  const arg = (args ?? []).join(",").trim()
+  if (!arg) throw new Error('Sipariş numaralarını verin (ör. 2-16 ya da 2,3,5) ya da "simulasyon"')
+  const simulationOnly = /^sim(ulasyon|ülasyon)?$/i.test(arg)
+  const displayIds = simulationOnly ? [] : parseDisplayIds(arg)
 
-  const { data } = await query.graph({
-    entity: "order",
-    fields: [
+  const fields = [
       "id",
       "display_id",
       "created_at",
@@ -94,10 +108,20 @@ export default async function deleteTestOrders({ container, args }: ExecArgs) {
       "fulfillments.delivered_at",
       "fulfillments.canceled_at",
       "fulfillments.data",
-    ],
-    filters: { display_id: displayIds },
-  })
-  const orders = ((data as Row[]) || []).sort((a, b) => a.display_id - b.display_id)
+  ]
+  let rows: Row[]
+  if (simulationOnly) {
+    // dhl-simulate'in açtığı siparişler metadata.escay_simulation taşır; tarihe ya da numaraya bakılmaz.
+    rows = []
+    for (let page = 0; page < 100; page++) {
+      const { data } = await query.graph({ entity: "order", fields, pagination: { take: 200, skip: page * 200 } })
+      rows.push(...((data as unknown as Row[]) || []).filter((o) => o.metadata?.[SIM_METADATA_KEY]))
+      if ((data || []).length < 200) break
+    }
+  } else {
+    rows = ((await query.graph({ entity: "order", fields, filters: { display_id: displayIds } as never })).data as unknown as Row[]) || []
+  }
+  const orders = rows.sort((a, b) => a.display_id - b.display_id)
   const found = new Set(orders.map((o) => o.display_id))
   const missing = displayIds.filter((n) => !found.has(n))
   if (missing.length) logger.warn(`[delete-test-orders] bulunamadı: ${missing.map((n) => `#${n}`).join(" ")}`)
@@ -130,7 +154,8 @@ export default async function deleteTestOrders({ container, args }: ExecArgs) {
       })
       .join(", ") || "gönderi yok"
     const invoice = o.metadata?.parasut_invoice ? " PARAŞÜT FATURASI VAR" : ""
-    return `#${o.display_id} ${new Date(o.created_at).toISOString().slice(0, 10)} ${name} <${o.email || "-"}> ${Number(o.total ?? 0).toFixed(2)} TL ödeme:${pay} kargo:${ful}${invoice}`
+    const sim = o.metadata?.[SIM_METADATA_KEY] ? ` [simülasyon: ${String(o.metadata[SIM_METADATA_KEY])}]` : " [SİMÜLASYON DEĞİL]"
+    return `#${o.display_id} ${trDateTime(o.created_at)}${sim} ${name} <${o.email || "-"}> ${Number(o.total ?? 0).toFixed(2)} TL ödeme:${pay} kargo:${ful}${invoice}`
   })
   logger.info(`[delete-test-orders] ${orders.length} sipariş:\n  ${lines.join("\n  ")}`)
   logger.info(
@@ -154,7 +179,8 @@ export default async function deleteTestOrders({ container, args }: ExecArgs) {
   for (const o of orders) {
     for (const f of o.fulfillments || []) {
       if (f.canceled_at) continue
-      await fulfillment.updateFulfillment(f.id, { canceled_at: now })
+      // UpdateFulfillmentDTO tipinde yok ama servis yazar (entegrasyon testi doğrular).
+      await fulfillment.updateFulfillment(f.id, { canceled_at: now } as never)
     }
   }
 

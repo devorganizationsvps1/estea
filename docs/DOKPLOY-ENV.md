@@ -55,7 +55,7 @@ Mağaza kullanıma açıldı; ürün, fiyat, stok, kargo ve ayarlar admin paneli
 - **`src/migration-scripts/` içine artık fiyat, stok, ürün, kargo verisi yazan dosya eklenmez.** Bu değişiklikler panelden yapılır. Var olan dosyalar yeniden adlandırılmaz, silinmez: ad değişirse Medusa onu yeni sayar ve yeniden çalıştırır (ör. `seker-stok-yok-bitki-cayi-fiyat.ts` şeker/bitki çayı fiyatlarını geri yazar, `initial-data-seed.ts` ikinci mağaza/bölge açar).
 - **Kilitli script'ler.** Canlı konteynerde (`NODE_ENV=production`) aşağıdakiler `ESCAY_PROD_WRITE=<script-adı>` verilmeden çalışmaz (`src/lib/prod-write-guard.ts`). Değer Dokploy env'ine yazılmaz, tek komutta verilir; önce DB yedeği alınır.
   - Paneli ezer: `seed-escay` / `setup-turkey` (kargo fiyatını env'e çeker, fazla kargo seçeneklerini ve Türkiye dışı bölgeleri siler), `import-wc-products` (ürün metni, görsel, fiyatı CSV'ye döndürür; `DRY_RUN=1` serbest), `cleanup-medusa-defaults`, `enable-bank-transfer` (havale kapalı).
-  - Sipariş kaldırır: `delete-test-orders` (verilen sipariş numaralarını yumuşak siler; ayrıca `DELETE_TEST_ORDERS_APPLY=1` olmadan yalnız listeler).
+  - Sipariş kaldırır: `delete-test-orders` (`simulasyon` ya da verilen sipariş numaralarını yumuşak siler; ayrıca `DELETE_TEST_ORDERS_APPLY=1` olmadan yalnız listeler).
   - Panele test kaydı düşürür: `seed-order-status-demos`, `create-verified-customer`, `emit-order-placed`, `test-bank-transfer`, `test-paytr-callback`, `test-order-contracts`, `smoke-*`.
 - `PARASUT_STOCK_APPLY=true` olunca stok her 5 dakikada Paraşüt'ten yazılır; panelde elle girilen stok o andan sonra Paraşüt'teki değerle ezilir. Açmadan önce Paraşüt stokları panelle eşitlenmeli.
 
