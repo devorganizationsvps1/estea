@@ -190,7 +190,70 @@ PATCHES.push({
   ],
 })
 
-// Envanter araması: yeni sonuç yüklenirken _DataTable iskelet gösterip arama
+// Sipariş listesi: kargo denetimi sorun bulursa (kargoya verilmedi, teslim gecikti,
+// gönderi açılmadı…) Kargo durumu hücresinde Medusa durumu yerine sorun yazar.
+// Görünen satırlar tek istekte sorulur (GET /admin/escay-order-flags), 30 sn önbellek.
+const ORDER_FLAGS = `
+var escayFlagCache = new Map();
+var escayFlagWaiting = new Set();
+var escayFlagListeners = new Set();
+var escayFlagTimer = null;
+var escayFlagTtl = 30000;
+var escayFlagFlush = () => {
+  escayFlagTimer = null;
+  const ids = [...escayFlagWaiting];
+  escayFlagWaiting.clear();
+  if (!ids.length) return;
+  fetch("/admin/escay-order-flags?ids=" + encodeURIComponent(ids.join(",")), { credentials: "include" })
+    .then((r) => r.ok ? r.json() : null)
+    .then((body) => {
+      if (!body) return;
+      const at = Date.now();
+      ids.forEach((id) => escayFlagCache.set(id, { at, flag: body.flags?.[id] ?? null }));
+      escayFlagListeners.forEach((fn) => fn());
+    })
+    .catch(() => {});
+};
+var escayFlagRequest = (id) => {
+  const hit = escayFlagCache.get(id);
+  if (hit && Date.now() - hit.at < escayFlagTtl) return;
+  escayFlagWaiting.add(id);
+  if (!escayFlagTimer) escayFlagTimer = setTimeout(escayFlagFlush, 50);
+};
+var EscayFulfillmentCell = ({ orderId, status }) => {
+  const [, rerender] = escayUseState(0);
+  escayUseEffect(() => {
+    const fn = () => rerender((n) => n + 1);
+    escayFlagListeners.add(fn);
+    if (orderId) escayFlagRequest(orderId);
+    return () => { escayFlagListeners.delete(fn); };
+  }, [orderId]);
+  const flag = orderId ? escayFlagCache.get(orderId)?.flag : null;
+  if (!flag) return /* @__PURE__ */ jsx6(FulfillmentStatusCell, { status });
+  return /* @__PURE__ */ jsx6("div", { className: "flex h-full w-full items-center overflow-hidden", title: flag.detail, children: /* @__PURE__ */ jsx6(StatusCell, { color: flag.level === "error" ? "red" : "orange", children: /* @__PURE__ */ jsx6("span", { className: "truncate font-medium text-ui-fg-base", children: flag.label }) }) });
+};
+`
+
+PATCHES.push({
+  name: "OrderTableFlags",
+  anchor: "var useOrderTableColumns = (props) => {",
+  replacements: [
+    ['import { useMemo } from "react";', 'import { useMemo, useEffect as escayUseEffect, useState as escayUseState } from "react";'],
+    ["var columnHelper = createColumnHelper();", ORDER_FLAGS + "var columnHelper = createColumnHelper();"],
+    [
+      `        cell: ({ getValue }) => {
+          const status = getValue();
+          return /* @__PURE__ */ jsx6(FulfillmentStatusCell, { status });
+        }`,
+      `        cell: ({ getValue, row }) => {
+          const status = getValue();
+          return /* @__PURE__ */ jsx6(EscayFulfillmentCell, { orderId: row.original.id, status });
+        }`,
+    ],
+  ],
+})
+
+// Envanter araması:yeni sonuç yüklenirken _DataTable iskelet gösterip arama
 // kutusunu söküyor → yazarken odak kayboluyor. Önceki liste ekranda kalsın
 // (Medusa'nın promosyon / API anahtarı listelerindeki gibi keepPreviousData).
 PATCHES.push({

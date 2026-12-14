@@ -22,6 +22,7 @@ const ADMIN_ROUTES: [method: "get" | "post" | "delete", path: string][] = [
   ["get", "/admin/escay-labels/exchanges"],
   ["get", "/admin/escay-labels/orders"],
   ["get", "/admin/escay-nav-counts"],
+  ["get", "/admin/escay-order-flags"],
   ["get", "/admin/escay-returns"],
   ["post", "/admin/escay-shipments/reconcile"],
   ["get", "/admin/ops-events"],
@@ -194,7 +195,7 @@ medusaIntegrationTestRunner({
 
       it("admin token'ıyla liste uçları açılır", async () => {
         const admin = await createAdminHeaders(getContainer())
-        for (const path of ["/admin/escay-nav-counts", "/admin/escay-returns", "/admin/ops-events", "/admin/parasut/connection"]) {
+        for (const path of ["/admin/escay-nav-counts", "/admin/escay-order-flags", "/admin/escay-returns", "/admin/ops-events", "/admin/parasut/connection"]) {
           const res = await api.get(path, { ...admin, ...noThrow })
           expect({ path, status: res.status }).toEqual({ path, status: 200 })
         }

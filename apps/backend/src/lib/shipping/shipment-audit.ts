@@ -170,7 +170,17 @@ export function auditOrders(orders: AuditOrder[], opts: AuditOptions = {}): Audi
   return findings
 }
 
-const ORDER_FIELDS = [
+/** Denetim eşikleri (env ya da varsayılan); günlük iş ve sipariş listesi aynı eşiği kullanır. */
+export function auditOptionsFromEnv(opts: AuditOptions = {}): AuditOptions {
+  return {
+    now: opts.now,
+    staleLabelDays: opts.staleLabelDays ?? envInt("SHIPPING_AUDIT_STALE_LABEL_DAYS", 4),
+    staleTransitDays: opts.staleTransitDays ?? envInt("SHIPPING_AUDIT_STALE_TRANSIT_DAYS", 10),
+    paidGraceHours: opts.paidGraceHours,
+  }
+}
+
+export const AUDIT_ORDER_FIELDS = [
   "id",
   "display_id",
   "status",
@@ -192,7 +202,7 @@ export async function loadAuditOrders(container: MedusaContainer, lookbackDays: 
   for (let page = 0; page < 200; page++) {
     const { data } = await query.graph({
       entity: "order",
-      fields: ORDER_FIELDS,
+      fields: AUDIT_ORDER_FIELDS,
       filters: { created_at: { $gte: since } },
       pagination: { take, skip: page * take, order: { created_at: "DESC" } },
     })
@@ -214,12 +224,7 @@ export async function runShipmentAudit(container: MedusaContainer, opts: AuditOp
   try {
     const orders = await loadAuditOrders(container, opts.lookbackDays ?? envInt("SHIPPING_AUDIT_LOOKBACK_DAYS", 90))
     result.checked = orders.length
-    result.findings = auditOrders(orders, {
-      now: opts.now,
-      staleLabelDays: opts.staleLabelDays ?? envInt("SHIPPING_AUDIT_STALE_LABEL_DAYS", 4),
-      staleTransitDays: opts.staleTransitDays ?? envInt("SHIPPING_AUDIT_STALE_TRANSIT_DAYS", 10),
-      paidGraceHours: opts.paidGraceHours,
-    })
+    result.findings = auditOrders(orders, auditOptionsFromEnv(opts))
     for (const f of result.findings) {
       await recordOpsEvent(container, {
         kind: "shipment.audit",
