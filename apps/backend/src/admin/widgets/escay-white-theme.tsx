@@ -141,7 +141,10 @@ html aside a .shadow-borders-base {
 }
 
 /* Menü sırası: günlük işler üstte (sipariş, iade, değişim, ürün, stok, müşteri, satış),
-   seyrek kullanılan araçlar ince bir çizginin altında. Medusa menüsü tek flex sütunu. */
+   seyrek kullanılan araçlar ince bir çizginin altında. Medusa menüsü tek flex sütunu.
+   Listede olmayan menü öğesi (sonradan eklenen sayfa) sona düşer; arama kutusu (bağlantı
+   değil) 0'da kalır. Bu kural aşağıdakilerden önce gelmeli: eşit özgüllükte sonraki kazanır. */
+html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a) { order: 50; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/orders"]) { order: 1; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/iadeler"]) { order: 2; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/degisimler"]) { order: 3; }
@@ -153,6 +156,7 @@ html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/promotions"]) 
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/price-lists"]) { order: 9; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/ops-events"]) { order: 10; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/kargo-uzlastirma"]) { order: 11; }
+html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/parasut"]) { order: 12; }
 html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/promotions"]) {
   margin-top: 8px;
   padding-top: 8px;
