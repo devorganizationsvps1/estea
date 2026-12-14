@@ -207,6 +207,17 @@ if (typeof document !== "undefined") {
   fixTitle()
   new MutationObserver(fixTitle).observe(document.head, { childList: true, subtree: true, characterData: true })
 
+  // Sekme simgesi: mağazanın favicon'u (apps/frontend/public/favicon.svg) gömülü; Medusa
+  // index.html'de boş yer tutucu (data:,) bırakıyor.
+  const FAVICON =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#B43317"/>' +
+    '<text x="16" y="21.5" text-anchor="middle" fill="#F8F8F8" font-family="Georgia, \'Times New Roman\', serif" ' +
+    'font-size="13" font-weight="700" font-style="italic">Es</text></svg>'
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]') ?? document.head.appendChild(document.createElement("link"))
+  icon.rel = "icon"
+  icon.type = "image/svg+xml"
+  icon.href = `data:image/svg+xml,${encodeURIComponent(FAVICON)}`
+
   // Menü sırası artık DOM sırası (Medusa düzeni); bu yönlendirme görünen sırayla aynı sonucu verir,
   // güvence olarak kalır: menü içinde Tab / Shift+Tab görünen sırayla ilerler; uçlarda menünün dışına çıkar.
   document.addEventListener("keydown", (e) => {
