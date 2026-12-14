@@ -177,8 +177,9 @@ S3_ENDPOINT=
 npm run setup:turkey:prod
 npx medusa user -e admin@esteacay.com -p <şifre>
 npm run setup:admin-layouts:prod
+npm run setup:admin-sidebar:prod   # sol menü sırası (bir kez; sonra panelden düzenlenir, panel kaydını ezmez)
 ```
-Son komut admin sipariş sayfasının ortak düzenini yazar (Es Çay kutuları iş sırasında, JSON/Meta Veriler gizli); kullanıcı oluşturulduktan sonra çalışmalı, tekrar çalıştırmak güvenli.
+`setup:admin-layouts` admin sipariş sayfasının ortak düzenini yazar (Es Çay kutuları iş sırasında, JSON/Meta Veriler gizli); kullanıcı oluşturulduktan sonra çalışmalı, tekrar çalıştırmak güvenli.
 Çıktıdan `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` ve `NEXT_PUBLIC_MEDUSA_REGION_ID` alınır.
 Admin: `http://<backend>/app`. Doğrulama: `http://<backend>/health`, `/health/revision`.
 

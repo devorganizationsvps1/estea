@@ -140,28 +140,8 @@ html aside a .shadow-borders-base {
   box-shadow: none;
 }
 
-/* Menü sırası: günlük işler üstte (sipariş, iade, değişim, ürün, stok, müşteri, satış),
-   seyrek kullanılan araçlar ince bir çizginin altında. Medusa menüsü tek flex sütunu.
-   Listede olmayan menü öğesi (sonradan eklenen sayfa) sona düşer; arama kutusu (bağlantı
-   değil) 0'da kalır. Bu kural aşağıdakilerden önce gelmeli: eşit özgüllükte sonraki kazanır. */
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a) { order: 50; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/orders"]) { order: 1; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/iadeler"]) { order: 2; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/degisimler"]) { order: 3; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/products"]) { order: 4; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/inventory"]) { order: 5; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/customers"]) { order: 6; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/sales-stats"]) { order: 7; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/promotions"]) { order: 8; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/price-lists"]) { order: 9; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/ops-events"]) { order: 10; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/kargo-uzlastirma"]) { order: 11; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/parasut"]) { order: 12; }
-html aside nav .flex.flex-col.gap-y-1 > div:has(> div > a[href$="/promotions"]) {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border-base);
-}
+/* Menü sırası panelden düzenlenir (Medusa düzeni, zone "sidebar"); Es Çay varsayılanı
+   scripts/setup-admin-sidebar.ts ile bir kez yazılır. CSS order kullanmayın: kayıtlı sırayı ezer. */
 
 /* Liste sütunu gizleme: widgets/native-text-tr.tsx tabloya data-escay-hide="4 8" yazar. */
 html table[data-escay-hide~="1"] :is(th, td):nth-child(1) { display: none; }
@@ -227,8 +207,8 @@ if (typeof document !== "undefined") {
   fixTitle()
   new MutationObserver(fixTitle).observe(document.head, { childList: true, subtree: true, characterData: true })
 
-  // Menü sırası CSS `order` ile verildiği için Tab, DOM sırasıyla (eski sıra) gezerdi.
-  // Menü içinde Tab / Shift+Tab görünen sırayla ilerler; uçlarda menünün dışına çıkar.
+  // Menü sırası artık DOM sırası (Medusa düzeni); bu yönlendirme görünen sırayla aynı sonucu verir,
+  // güvence olarak kalır: menü içinde Tab / Shift+Tab görünen sırayla ilerler; uçlarda menünün dışına çıkar.
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return
     const current = document.activeElement as HTMLElement | null

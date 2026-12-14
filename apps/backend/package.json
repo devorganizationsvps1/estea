@@ -22,6 +22,8 @@
     "setup:turkey:prod": "medusa exec ./src/scripts/setup-turkey.js",
     "setup:admin-layouts": "medusa exec ./src/scripts/setup-admin-layouts.ts",
     "setup:admin-layouts:prod": "medusa exec ./src/scripts/setup-admin-layouts.js",
+    "setup:admin-sidebar": "medusa exec ./src/scripts/setup-admin-sidebar.ts",
+    "setup:admin-sidebar:prod": "medusa exec ./src/scripts/setup-admin-sidebar.js",
     "enable:bank-transfer": "medusa exec ./src/scripts/enable-bank-transfer.ts",
     "enable:bank-transfer:prod": "medusa exec ./src/scripts/enable-bank-transfer.js",
     "test:bank-transfer": "medusa exec ./src/scripts/test-bank-transfer.ts",
