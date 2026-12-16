@@ -142,6 +142,16 @@ export default function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <a href="/llms.txt" className={`inline-block py-2.5 sm:py-0 ${linkClass}`}>
+                llms.txt
+              </a>
+            </li>
+            <li>
+              <a href="/sitemap.xml" className={`inline-block py-2.5 sm:py-0 ${linkClass}`}>
+                Sitemap
+              </a>
+            </li>
           </ul>
         </div>
       </div>

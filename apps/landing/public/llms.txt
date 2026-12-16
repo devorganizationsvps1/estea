@@ -1,0 +1,41 @@
+# Esçay
+
+> Esçay, Hamzalı Çay Gıda Tur. ve İnş. A.Ş. markasıdır. Trabzon’un Hayrat ilçesinde, çay bahçelerinin ortasındaki fabrikada yüksek Karadeniz yaprağı katkısız harmanlanır. Marka ve bilgi sitesi https://escay.com.tr, satış mağazası https://escay.co.
+
+Esçay 2019’da Hayrat’ta kuruldu. Dört dökme harman aynı yüksek bahçelerden gelir; farkı elek ve hasat belirler: Gold, İlk Hasat, Karadeniz, Tiryaki. Boya ve aroma kullanılmaz. Fiyat ve stok yalnız mağazada tutulur.
+
+## Ana sayfalar
+
+- [Ana sayfa](https://escay.com.tr/): Esçay nedir, harmanlar, bahçeden bardağa yol, sık sorulan sorular
+- [Harmanlar](https://escay.com.tr/harmanlar): Gold, İlk Hasat, Karadeniz ve Tiryaki karşılaştırması; Karadeniz usulü demleme
+- [Hakkımızda](https://escay.com.tr/hakkimizda): 2019 Hayrat fabrikası ve Karadeniz’de çayın yüz yılı
+- [Blog](https://escay.com.tr/blog): demleme, harman ve çay tarihi yazıları
+- [Mağaza](https://escay.co): katalog, fiyat, stok, kargo
+
+## Harmanlar
+
+- Gold Karadeniz: elekten çıkan ilk parti, sürgünün ilk iki yaprağı; hafif ve tatlı
+- İlk Hasat: mayıs ilk toplamanın iki buçuk yapraklı sürgünü; buruk, sert, yoğun demli
+- Karadeniz: elek dışında kalan iri yaprak; yumuşak, normal koyulukta ev çayı
+- Tiryaki: elek altının ince yaprağı; aroması en yoğun harman
+
+## Demleme
+
+Karadeniz usulü: çift katlı çaydanlık, bardak başına bir tatlı kaşığı çay, kısık ateşte 15–20 dakika. Bardakta dem hazırdır.
+
+## Yazılar
+
+- [Sütlü çay nedir, nasıl yapılır?](https://escay.com.tr/blog/sutlu-cay-nedir-nasil-yapilir)
+- [Poşet çay ne zaman bulundu?](https://escay.com.tr/blog/poset-cay-ne-zaman-bulundu)
+- [Siyah çay demlemenin püf noktaları](https://escay.com.tr/blog/siyah-cay-demlemenin-puf-noktalari)
+- [Siyah çay hakkında on ilginç bilgi](https://escay.com.tr/blog/siyah-cay-hakkinda-10-ilginc-bilgi)
+- [En iyi çay demlemenin on altın kuralı](https://escay.com.tr/blog/en-iyi-cay-demleme-10-altin-kural)
+- [En iyi çay harmanı nasıl yapılır?](https://escay.com.tr/blog/en-iyi-cay-harmani-nasil-yapilir)
+- [Çay hakkında kendisi kadar keyifli bilgiler](https://escay.com.tr/blog/cay-hakkinda-ilginc-bilgiler)
+
+## İletişim
+
+- Telefon: 0462 692 30 61 (hafta içi 09.00–18.00)
+- Fabrika: Balaban Mah. Uğurlu Cad. No: 9, Merkez, Hayrat / Trabzon
+- İstanbul: Yıldırım Mah. Şehit Kamil Balkan Cad. No: 130-136A, Bayrampaşa / İstanbul
+- Sitemap: https://escay.com.tr/sitemap.xml

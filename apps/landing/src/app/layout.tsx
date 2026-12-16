@@ -8,6 +8,8 @@ import { GTM_ID } from '@/lib/gtm'
 import { DevLanLinks } from '@/components/layout/DevLanLinks'
 import { MetaPixel } from '@/components/layout/MetaPixel'
 import { COOKIEYES_SITE_ID } from '@/lib/consent'
+import JsonLd from '@/components/seo/JsonLd'
+import { organizationGraph } from '@/lib/seo'
 import './globals.css'
 
 /** Paylaşım önizlemelerinin mutlak adresi; geçici Dokploy adresinde build argümanıyla verilir. */
@@ -19,17 +21,20 @@ const LITE_SCRIPT =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Esçay — Yapraktan bardağa, gerçek çay',
+  title: 'Esçay — Hayrat / Trabzon Karadeniz çayı',
   description:
-    "Karadeniz'in yüksek rakımlı bahçelerinden, katkısız harmanlanan çay. Her yudumda Karadeniz.",
+    'Esçay, Hayrat’taki fabrikasında yüksek Karadeniz yaprağını katkısız harmanlar. Gold, İlk Hasat, Karadeniz ve Tiryaki; satış escay.co üzerinden.',
   icons: { icon: '/favicon.svg' },
+  alternates: { canonical: '/' },
   // Search Console — escay.com.tr
   verification: {
     google: 'PpyBdMAc9Z4Uk4cEvgYEG3GDtmv0saWDE3UrVeEZknA',
   },
   openGraph: {
-    title: 'Esçay — Yapraktan bardağa, gerçek çay',
-    description: "Karadeniz'in yüksek bahçelerinden, katkısız harmanlanan çay.",
+    title: 'Esçay — Hayrat / Trabzon Karadeniz çayı',
+    description:
+      'Esçay, Hayrat’taki fabrikasında yüksek Karadeniz yaprağını katkısız harmanlar. Gold, İlk Hasat, Karadeniz ve Tiryaki.',
+    url: siteUrl,
     locale: 'tr_TR',
     type: 'website',
   },
@@ -39,7 +44,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // suppressHydrationWarning: aşağıdaki script <html>'e data-lite ekleyebilir.
     <html lang="tr" suppressHydrationWarning>
+      <head>
+        <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+      </head>
       <body>
+        <JsonLd data={organizationGraph()} />
         {/* İlk boyamadan önce: yavaş bağlantıda hero'nun sabit düzeni (bkz. Hero.tsx, globals.css). */}
         <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
         {/* JS kapalıysa kaydırınca beliren bloklar hep görünür olsun. */}

@@ -11,6 +11,8 @@ import PostBody from '@/components/blog/PostBody'
 import PostCard from '@/components/blog/PostCard'
 import PostTeas from '@/components/blog/PostTeas'
 import { blogPage, postBySlug, posts } from '@/data/posts'
+import JsonLd from '@/components/seo/JsonLd'
+import { absoluteUrl, breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -21,11 +23,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = postBySlug((await params).slug)
   if (!post) return {}
-  return {
+  return pageMetadata({
     title: `${post.title} — Esçay`,
     description: post.excerpt,
-    openGraph: { title: post.title, description: post.excerpt, locale: 'tr_TR', type: 'article', images: [{ url: post.image }] },
-  }
+    path: `/blog/${post.slug}`,
+    ogTitle: post.title,
+    ogType: 'article',
+    image: post.image,
+  })
 }
 
 /**
@@ -39,6 +44,27 @@ export default async function PostPage({ params }: Params) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbGraph([
+          { name: 'Esçay', path: '/' },
+          { name: 'Blog', path: '/blog' },
+          { name: post.title, path: `/blog/${post.slug}` },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.excerpt,
+          datePublished: post.date,
+          inLanguage: 'tr-TR',
+          image: absoluteUrl(post.image),
+          mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
+          author: { '@id': `${siteUrl()}/#organization` },
+          publisher: { '@id': `${siteUrl()}/#organization` },
+        }}
+      />
       <SkipLink />
       <Navbar tone="ink" />
       <main id="icerik">

@@ -6,19 +6,46 @@ import RevealInit from '@/components/ui/RevealInit'
 import LeafCursor from '@/components/ui/LeafCursor'
 import Btn from '@/components/ui/Btn'
 import BlogIndex from '@/components/blog/BlogIndex'
-import { blogPage } from '@/data/posts'
+import { blogPage, posts } from '@/data/posts'
 import { shopProductsUrl } from '@/lib/site'
+import JsonLd from '@/components/seo/JsonLd'
+import { breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Blog — Esçay',
-  description: blogPage.lead,
-  openGraph: { title: 'Esçay blog', description: blogPage.lead, locale: 'tr_TR', type: 'website' },
-}
+export const metadata: Metadata = pageMetadata({
+  title: 'Çay yazıları: demleme, harman, Karadeniz çayı — Esçay',
+  description: 'Karadeniz çayı, demleme ve harmanlar üzerine Esçay yazıları. Siyah çay, poşet çay ve sütlü çay için adım adım anlatımlar.',
+  path: '/blog',
+  ogTitle: 'Esçay çay yazıları',
+})
 
 /** Yazılar çay süzgeciyle (BlogIndex); kapanış tam kırmızı alanda mağazaya çağırır. */
 export default function BlogPage() {
   return (
     <>
+      <JsonLd
+        data={breadcrumbGraph([
+          { name: 'Esçay', path: '/' },
+          { name: 'Blog', path: '/blog' },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Çay yazıları',
+          url: `${siteUrl()}/blog`,
+          description: blogPage.lead,
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: posts.map((post, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: post.title,
+              url: `${siteUrl()}/blog/${post.slug}`,
+            })),
+          },
+        }}
+      />
       <SkipLink />
       <Navbar tone="ink" />
       <main id="icerik">

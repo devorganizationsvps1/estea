@@ -9,22 +9,59 @@ import BlendSpreads from '@/components/blends/BlendSpreads'
 import BlendCompare from '@/components/blends/BlendCompare'
 import Brew from '@/components/blends/Brew'
 import Shelf from '@/components/sections/Shelf'
+import JsonLd from '@/components/seo/JsonLd'
+import { blends, brew, page } from '@/data/blends'
+import { breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Harmanlar — Esçay',
+export const metadata: Metadata = pageMetadata({
+  title: 'Gold, İlk Hasat, Karadeniz, Tiryaki — Esçay harmanları',
   description:
-    'Gold, İlk Hasat, Karadeniz ve Tiryaki: aynı yüksek Karadeniz bahçesinden, elekle ayrılan dört harman. Yaprağı, içimi, dem rengi ve paketleri yan yana.',
-  openGraph: {
-    title: 'Esçay harmanları',
-    description: 'Aynı bahçeden elekle ayrılan dört harman: Gold, İlk Hasat, Karadeniz, Tiryaki.',
-    locale: 'tr_TR',
-    type: 'website',
-  },
-}
+    'Esçay’ın dört harmanı aynı yüksek Karadeniz bahçesinden gelir. Gold, İlk Hasat, Karadeniz ve Tiryaki; yaprak, içim, dem rengi ve Karadeniz usulü demleme yan yana.',
+  path: '/harmanlar',
+  ogTitle: 'Esçay harmanları: Gold, İlk Hasat, Karadeniz, Tiryaki',
+})
 
 export default function BlendsPage() {
   return (
     <>
+      <JsonLd
+        data={breadcrumbGraph([
+          { name: 'Esçay', path: '/' },
+          { name: 'Harmanlar', path: '/harmanlar' },
+        ])}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: 'Esçay harmanları',
+          url: `${siteUrl()}/harmanlar`,
+          description: page.lead,
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: blends.map((blend, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: blend.name,
+              description: blend.summary,
+              url: `${siteUrl()}/harmanlar#${blend.slug}`,
+            })),
+          },
+        }}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'HowTo',
+          name: brew.title,
+          description: brew.lead,
+          step: brew.steps.map((text, index) => ({
+            '@type': 'HowToStep',
+            position: index + 1,
+            text,
+          })),
+        }}
+      />
       <SkipLink />
       <Navbar tone="ink" />
       <main id="icerik">
