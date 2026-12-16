@@ -1,9 +1,12 @@
 import { ContractText } from "@/components/legal/ContractText"
 import { LegalLayout } from "@/components/legal/LegalLayout"
 
-export const metadata = {
-  title: "Mesafeli Satış Sözleşmesi | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Mesafeli Satış Sözleşmesi",
+  path: "/legal/mesafeli-satis-sozlesmesi",
+})
 
 export default function MesafeliSatisPage() {
   return (

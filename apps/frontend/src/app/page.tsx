@@ -9,8 +9,16 @@ import { optimizedImg } from "@/lib/image"
 import { getStoreCategories, type StoreCategory } from "@/lib/store-categories"
 import { CATEGORY_BASE, categoryPath, productPath } from "@/lib/urls"
 import "@/components/home/home.css"
+import { pageMetadata } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
+
+export const metadata = pageMetadata({
+  title: "Es Çay mağazası — Karadeniz çayı, fiyat ve stok",
+  path: "/",
+  description:
+    "Es Çay online mağazası. Siyah çay, yeşil çay, bitki çayları ve harmanlar. Güncel fiyat ve stok ürün sayfasında.",
+})
 
 /** Slayt metinleri yalnız esteacay.com'un söylediği iddiaları taşır (PRODUCT.md). */
 const SLIDES: HeroSlide[] = [

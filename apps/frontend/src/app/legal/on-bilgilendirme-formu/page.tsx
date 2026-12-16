@@ -1,9 +1,12 @@
 import { ContractText } from "@/components/legal/ContractText"
 import { LegalLayout } from "@/components/legal/LegalLayout"
 
-export const metadata = {
-  title: "Ön Bilgilendirme Formu | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Ön Bilgilendirme Formu",
+  path: "/legal/on-bilgilendirme-formu",
+})
 
 export default function OnBilgilendirmePage() {
   return (

@@ -3,13 +3,14 @@ import { LegalLayout } from "@/components/legal/LegalLayout"
 import type { Metadata } from "next"
 import { COMPANY } from "@/lib/company"
 import { isDraftLegalVersion, MEMBERSHIP_TERMS } from "@/lib/legal"
+import { pageMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = {
-  title: "Üyelik Sözleşmesi | Es Çay",
-  // Hukukçu onayı gelene dek arama motorlarına kapalı
-  ...(isDraftLegalVersion(MEMBERSHIP_TERMS.version)
-    ? { robots: { index: false, follow: true } }
-    : {}),
+  ...pageMetadata({
+    title: "Üyelik Sözleşmesi",
+    path: "/legal/uyelik-sozlesmesi",
+    index: !isDraftLegalVersion(MEMBERSHIP_TERMS.version),
+  }),
 }
 
 export default function UyelikSozlesmesiPage() {

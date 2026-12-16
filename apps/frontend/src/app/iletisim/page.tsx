@@ -1,8 +1,11 @@
 import { ContactForm } from "./ContactForm"
 
-export const metadata = {
-  title: "İletişim | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "İletişim",
+  path: "/iletisim",
+})
 
 export default function ContactPage() {
   return (

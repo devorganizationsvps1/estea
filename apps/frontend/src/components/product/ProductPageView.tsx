@@ -332,6 +332,11 @@ export function ProductPageView({
               ) : null}
             </div>
             <p className={styles.priceNote}>KDV dahil</p>
+            {lowStock ? null : (
+              <p className={styles.stockNote} role="status">
+                {inStock ? "Stokta" : "Tükendi"}
+              </p>
+            )}
             {lowStock ? (
               <p
                 className={`${styles.lowStockNote}${

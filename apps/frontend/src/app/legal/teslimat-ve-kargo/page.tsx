@@ -3,9 +3,12 @@ import { LegalLayout } from "@/components/legal/LegalLayout"
 import { COMPANY } from "@/lib/company"
 import { POLICY_UPDATED_AT } from "@/lib/legal"
 
-export const metadata = {
-  title: "Teslimat ve Kargo | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Teslimat ve Kargo",
+  path: "/legal/teslimat-ve-kargo",
+})
 
 export default function TeslimatVeKargoPage() {
   return (

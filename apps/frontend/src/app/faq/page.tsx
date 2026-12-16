@@ -2,10 +2,12 @@ import Link from "next/link"
 import type { ReactNode } from "react"
 import { Btn } from "@/components/brand/Btn"
 import { COMPANY } from "@/lib/company"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata = {
-  title: "Sıkça Sorulan Sorular | Es Çay",
-}
+export const metadata = pageMetadata({
+  title: "Sıkça Sorulan Sorular",
+  path: "/faq",
+})
 
 const FAQ_ITEMS: { id: string; q: string; a: ReactNode }[] = [
   {

@@ -3,9 +3,12 @@ import { LegalLayout } from "@/components/legal/LegalLayout"
 import { COMPANY } from "@/lib/company"
 import { POLICY_UPDATED_AT } from "@/lib/legal"
 
-export const metadata = {
-  title: "İade ve Cayma | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "İade ve Cayma",
+  path: "/iade-ve-geri-odeme-politikasi",
+})
 
 export default function IadeVeCaymaPage() {
   return (

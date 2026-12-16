@@ -2,9 +2,12 @@ import Link from "next/link"
 import { LegalLayout } from "@/components/legal/LegalLayout"
 import { COMPANY } from "@/lib/company"
 
-export const metadata = {
-  title: "Gizlilik ve KVKK | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Gizlilik ve KVKK",
+  path: "/gizlilik-politikasi",
+})
 
 export default function GizlilikKvkkPage() {
   return (

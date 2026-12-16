@@ -2,12 +2,15 @@ import Link from "next/link"
 import { OrderDetail } from "@/components/order/OrderDetail"
 import type { OrderDetailView } from "@/components/order/order-types"
 import { lookupOrderAction } from "@/lib/order-tracking-actions"
+import { pageMetadata } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
-export const metadata = {
-  title: "Sipariş Detayı | Es Çay",
-}
+export const metadata = pageMetadata({
+  title: "Sipariş Detayı",
+  path: "/order-tracking",
+  index: false,
+})
 
 export default async function OrderTrackingResultPage({
   params,

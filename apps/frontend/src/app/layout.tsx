@@ -14,6 +14,9 @@ import { SiteFooter } from "@/components/SiteFooter"
 import { SiteHeader } from "@/components/SiteHeader"
 import { getLoggedInCustomer } from "@/lib/auth/customer"
 import { COOKIEYES_SITE_ID } from "@/lib/consent"
+import JsonLd from "@/components/seo/JsonLd"
+import { organizationGraph } from "@/lib/seo"
+import { siteUrl } from "@/lib/site"
 import "./globals.css"
 import "@/components/site-header.css"
 import "@/components/site-footer.css"
@@ -25,12 +28,14 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
-    default: "Es Çay — Yapraktan bardağa, gerçek çay",
+    default: "Es Çay mağazası — Karadeniz çayı, fiyat ve stok",
     template: "%s | Es Çay",
   },
   description:
-    "Karadeniz'in yüksek bahçelerinden, katkısız harmanlanan çay. Siyah çay, yeşil çay, bitki çayları ve harmanlar.",
+    "Es Çay online mağazası. Siyah çay, yeşil çay, bitki çayları ve harmanlar. Güncel fiyat ve stok ürün sayfasında.",
+  alternates: { canonical: "/" },
   // Merchant Center / Search Console — escay.co
   verification: {
     google: "AboaZFMfwYYeRar2lRWHml5u8DYheIlWs7U_EzJhx_w",
@@ -60,6 +65,7 @@ export default async function RootLayout({
   return (
     <html lang="tr" suppressHydrationWarning>
       <body>
+        <JsonLd data={organizationGraph()} />
         {/* CookieYes — hidrasyondan SONRA yüklenir; NEXT_PUBLIC_COOKIEYES_ID boşsa hiç yüklenmez.
             Senkron <head> kurulumunda banner React hidrasyonundan önce <body>'ye
             eklenip hidrasyon uyuşmazlığına (React #418) yol açıyor, React sayfayı

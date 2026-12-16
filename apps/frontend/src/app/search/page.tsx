@@ -16,6 +16,12 @@ const SEARCH_PAGE_LIMIT = 24
 
 export const dynamic = "force-dynamic"
 
+export const metadata = {
+  title: "Arama",
+  alternates: { canonical: "/search" },
+  robots: { index: false, follow: true },
+}
+
 type SearchProduct = {
   cardKey: string
   id: string

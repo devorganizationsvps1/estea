@@ -4,9 +4,12 @@ import { LegalLayout } from "@/components/legal/LegalLayout"
 import styles from "@/components/legal/legal.module.css"
 import { COMPANY } from "@/lib/company"
 
-export const metadata = {
-  title: "Çerez Politikası | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Çerez Politikası",
+  path: "/cerez-politikasi",
+})
 
 export default function CerezPolitikasiPage() {
   return (

@@ -1,10 +1,12 @@
 import Image from "@/components/Img"
 import { Btn } from "@/components/brand/Btn"
 import { COMPANY } from "@/lib/company"
+import { pageMetadata } from "@/lib/seo"
 
-export const metadata = {
-  title: "Hakkımızda | Es Çay",
-}
+export const metadata = pageMetadata({
+  title: "Hakkımızda",
+  path: "/hakkimizda",
+})
 
 const POINTS = ["Yüksek bahçe yaprağı", "Katkısız harman", "Kızıl demleme"]
 

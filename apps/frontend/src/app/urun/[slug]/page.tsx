@@ -18,6 +18,9 @@ import { cleanProductText } from "@/lib/product-text"
 import { siteUrl } from "@/lib/site"
 import { publicFeedImageUrl } from "@/lib/product-feed"
 import { categoryPath, productHandleFromSlug, productPath } from "@/lib/urls"
+import JsonLd from "@/components/seo/JsonLd"
+import { productJsonLd, productMetaDescription } from "@/lib/product-schema"
+import { pageTitle } from "@/lib/seo"
 
 export const dynamic = "force-dynamic"
 
@@ -31,27 +34,30 @@ export async function generateMetadata({
   try {
     const { products } = await sdk.store.product.list({
       handle,
-      fields: "title,description,thumbnail,+metadata",
+      ...storePricingParams(),
+      fields:
+        "title,description,thumbnail,+metadata,*variants.calculated_price,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
       limit: 1,
     })
     const product = products[0]
     if (!product) return {}
     const meta = (product.metadata || {}) as Record<string, unknown>
-    const title =
-      (typeof meta.seo_title === "string" && meta.seo_title) ||
-      `${product.title} | Es Çay`
+    const title = pageTitle(
+      (typeof meta.seo_title === "string" && meta.seo_title) || product.title || "Ürün"
+    )
     const rawDescription =
       (typeof meta.seo_description === "string" && meta.seo_description) ||
       product.description ||
       ""
-    const description = cleanProductText(rawDescription).replace(/\s+/g, " ").trim().slice(0, 160)
+    const baseDescription = cleanProductText(rawDescription).replace(/\s+/g, " ").trim()
+    const description = productMetaDescription(product, baseDescription)
     const url = `${siteUrl()}${productPath(handle)}`
     return {
       title,
       description: description || undefined,
       alternates: { canonical: url },
       openGraph: {
-        title,
+        title: `${title} | Es Çay`,
         description: description || undefined,
         url,
         type: "website",
@@ -124,6 +130,7 @@ export default async function ProductPage({
 
   return (
     <>
+      <JsonLd data={productJsonLd(product)} />
       <TrackViewItem item={viewItem} />
       <nav className="pdp-crumbs" aria-label="Sayfa yolu">
         <ol>

@@ -1,8 +1,12 @@
 import { OrderTrackingForm } from "./OrderTrackingForm"
 
-export const metadata = {
-  title: "Sipariş Takibi | Es Çay",
-}
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata({
+  title: "Sipariş Takibi",
+  path: "/order-tracking",
+  index: false,
+})
 
 export default async function OrderTrackingPage({
   searchParams,

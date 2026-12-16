@@ -314,6 +314,15 @@
   color: color-mix(in srgb, var(--brand-deep) 42%, transparent);
 }
 
+.stockNote {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: right;
+  color: var(--brand-deep);
+}
+
 .lowStockNote {
   display: flex;
   align-items: center;
