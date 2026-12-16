@@ -4,19 +4,20 @@
  */
 import { shopProduct } from '@/lib/site'
 import { posts } from './posts'
+import { sources, type SourceLink } from './sources'
 
 export const hero = {
   /** Başlık: "<brand> <title>" tek akışta; marka altın renkte. */
   brand: 'Esçay’ın',
   title: 'lezzeti doğadan',
   /* Claims as esteacay.com states them: high-altitude gardens, snow in winter, sun in summer, leaves picked with care. */
-  lead: 'Kışı kar altında, yazı güneşte geçen yüksek Karadeniz bahçelerinden özenle toplanan yaprak. Katkısız harman, her yudumda Karadeniz.',
+  lead: 'Esçay, Hayrat / Trabzon’daki fabrikasında yüksek Karadeniz yaprağını katkısız harmanlar. Kışı kar altında geçen bahçelerden özenle toplanan yaprak.',
   cta: 'Harmanları keşfet',
 }
 
 export const about = {
   title: 'Çayın lezzetine inandık.',
-  lead: 'Karadeniz’in yüksek rakımlı bahçelerinden gelen yaprağı katkısız harmanlıyoruz. Sisin geç kalktığı yamaçlarda yavaş büyüyen yaprak, aceleye getirilmeden demlenince kendini gösterir.',
+  lead: 'Esçay, Hayrat’taki fabrikasında Karadeniz’in yüksek bahçe yaprağını katkısız harmanlar. Sis geç kalkar, yaprak yavaş büyür; aceleye getirilmeden demlenince kendini gösterir.',
   body: 'Boya yok, aroma yok; yalnızca yaprak, ustalık ve zaman. Çünkü iyi çay, bekleyeni ödüllendirir.',
   link: 'Esçay’ı yakından tanıyın',
   /** Three plain facts under the copy, each with a brand doodle. */
@@ -42,7 +43,7 @@ export const collection = {
   title: 'Her ana ayrı bir harman.',
   cta: 'Ürüne git',
   /** Link under the carousel to the blends page. */
-  all: { label: 'Dört harmanı yan yana görün', href: '/harmanlar' },
+  all: { label: 'Dört harmanın farkını görün', href: '/harmanlar' },
   /** Running band above the collection. */
   taglines: [
     'Katkısız, yüzde yüz Karadeniz',
@@ -144,6 +145,8 @@ export const products: Product[] = [
 export const journey = {
   title: 'Bahçeden bardağa',
   lead: 'Kışı kar altında geçen yüksek bahçeden demliğe: yaprağın Esçay fabrikasından geçerek bardağa gelen yolu.',
+  /** Hasat penceresi ve sürgün sayısı: ÇAYKUR çay tarımı ders notları. */
+  sources: [sources.caykurHarvest] as const satisfies readonly SourceLink[],
   /**
    * Fotoğraflar: fotoğraf brief'i bölüm 3 (public/yolculuk). İlk kare geniş (16:10) gösterilir, kalanlar
    * dikey küçük kare (4:5); küçük kareler için konusu ortalanmış `-k` kırpımı kullanılır, galeri tam kareyi açar.
@@ -274,6 +277,12 @@ export const history = {
     { when: '1984', title: 'Yeni harmanlar', body: 'Çay işlemek özel sektöre açılır; Karadeniz’de yeni markalar doğar.' },
     { when: '2019', title: 'Esçay', body: 'Hayrat’ta, çay bahçelerinin ortasında Esçay fabrikası açılır. Yüksek Karadeniz bahçelerinden seçilen yaprak Esçay harmanında bardağa gelir.' },
   ],
+  /** Kanun ve fabrika tarihleri kamu kayıtlarına bağlı. 2019 yılı markanın kendi kaydıdır. */
+  sources: [sources.law407, sources.caykurHistory, sources.law3788, sources.caykurFactory1947, sources.law3092] as const satisfies readonly SourceLink[],
+  quote: {
+    text: 'Gerçek ve tüzelkişiler yaş çay işleme ve çay paketleme fabrikaları kurup, işletebilirler.',
+    cite: '3092 sayılı Çay Kanunu, Madde 1, 4 Aralık 1984',
+  },
 }
 
 /**

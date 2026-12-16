@@ -14,7 +14,7 @@ import { breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 export const metadata: Metadata = pageMetadata({
   title: 'Hayrat çay fabrikası — Esçay hakkında',
   description:
-    'Esçay 2019’da Hayrat / Trabzon’da, çay bahçelerinin ortasında kuruldu. Fabrika günde 150 ton yaş çay işler; yüksek Karadeniz yaprağı katkısız harmanlanır.',
+    'Esçay 2019’da Hayrat / Trabzon’da kuruldu. Fabrika 650 metre rakımda; 2021 söyleşisine göre günde ortalama 150 ton yaş çay işleme kapasitesi vardır.',
   path: '/hakkimizda',
   ogTitle: 'Esçay hakkında: Hayrat çay fabrikası',
 })

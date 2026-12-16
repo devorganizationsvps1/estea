@@ -5,6 +5,8 @@
  * Sırada en yeni başta. Arşivde yazı görselleri yok; kareler public/blog ve public/yolculuk'tan.
  */
 import type { TeaSlug } from './shelf'
+import type { SourceLink } from './sources'
+import { sources } from './sources'
 
 export type PostBlock =
   | { type: 'p'; text: string }
@@ -27,6 +29,8 @@ export type Post = {
   /** Yazının çayı: blogdaki süzgeç ve yazı sayfasındaki paket buradan gelir. */
   teas: readonly { slug: TeaSlug; why: string }[]
   body: readonly PostBlock[]
+  /** Yalnız yazıdaki doğrulanmış olguların kaynakları. */
+  sources?: readonly SourceLink[]
 }
 
 export const blogPage = {
@@ -54,10 +58,11 @@ export const posts: Post[] = [
     dateLabel: '30 Kasım 2021',
     image: '/blog/sutlu-cay-nedir.jpg',
     alt: 'Fincanda sütlü çay',
-    excerpt: 'Çaya süt katmak 17. yüzyılda Avrupa’da yayıldı; demin üstüne azar azar süt, hafif kahverengi tona gelince durun.',
+    excerpt: 'Sütlü çay, demlenmiş çaya süt eklenerek yapılır; demin üstüne azar azar süt, hafif kahverengi tona gelince durun.',
     teas: [{ slug: 'ilk-hasat', why: 'Süt yoğun demi sever; koyu içenlerin sabah çayı.' }],
     body: [
-      { type: 'p', text: 'Sütlü çay 17. yüzyılda Avrupa’da yaygınlaşmış bir çay türüdür. Çaya süt katmak zamanla İngilizler tarafından benimsenmiştir. Yıllar içinde İngiliz sömürgesinden ayrılan Hindistan, Singapur gibi ülkeler de sütlü çayı benimsemeye başlamıştır.' },
+      { type: 'p', text: 'Sütlü çay, demlenmiş çaya süt eklenerek yapılan bir çaydır. Demin üstüne azar azar süt konur, hafif kahverengi tona gelince durulur. UK Tea & Infusions Association, İngiltere’de siyah çayın yeşil çayı geçmesinin süt katmayı on sekizinci yüzyılın sonunda hızlandırdığını yazar.' },
+      { type: 'p', text: 'Çaya süt katmak zamanla İngilizler tarafından benimsenmiştir. İngiliz sömürgesinden ayrılan Hindistan ve Singapur gibi ülkeler de sütlü çayı benimsemeye başlamıştır.' },
       { type: 'h2', text: 'Sütlü çay nasıl yapılır?' },
       { type: 'p', text: 'Sütlü çay, klasik çay lezzetine alternatif arayanlar için iyi bir seçim olmaya devam ediyor. Demlenmiş çaya dilediğiniz kadar süt ekleyerek kolayca sütlü çay yapabilirsiniz.' },
       { type: 'p', text: 'Fincanınıza dilediğiniz kadar dem koyun, ardından kaynar su ekleyin; damak tadınıza göre bardağın tamamını doldurmadan bir iki parmak boşluk bırakın. Sütü yavaş yavaş ekleyin; miktarını zevkinize göre artırıp azaltabilirsiniz. Çayınızı poşet çayla yapıyorsanız, üç dört dakika demlendikten sonra poşeti çıkarıp sütü öyle ekleyin.' },
@@ -66,6 +71,7 @@ export const posts: Post[] = [
       { type: 'h3', text: 'Çaya süt eklemenin faydaları' },
       { type: 'ul', items: ['İçimi hafif ve kolaydır.', 'Kan akışını düzenlemeye yardımcı olur.', 'Strese karşı koruyucu etkisi vardır.', 'Antioksidanlarıyla enfeksiyon önleyici etkisi vardır.', 'Metabolizmayı hızlandırır.', 'Kemik sağlığına faydalıdır.'] },
     ],
+    sources: [sources.teaBagHistory],
   },
   {
     slug: 'poset-cay-ne-zaman-bulundu',
@@ -74,17 +80,18 @@ export const posts: Post[] = [
     dateLabel: '23 Kasım 2021',
     image: '/blog/suzen-poset.jpg',
     alt: 'Süzen poşetler, ince belli bardakta çay ve demlik poşet kutusu',
-    excerpt: 'İlk patent 1896’da alındı; 1904’te New York’ta ipek keselerle gönderilen numuneler poşet çayı yaygınlaştırdı.',
+    excerpt: '1896’da Archibald Vernon Smith, çayı suya atılacak kesede paketleme başvurusu yaptı; popüler Sullivan anlatısı yaklaşık 1908’e bağlanır.',
     teas: [{ slug: 'demlik-poset', why: 'Poşetin demliğe uyarlanmış hâli, ilk hasat yaprağından.' }],
     body: [
-      { type: 'p', text: 'Poşet çaylar hayatımızı kolaylaştıran, bir yandan da hızlı ve pratik çay demleme keyfi sunan bir buluştur. Çay her toplumda farklı bir yer edinmiş, her zaman çok sevilen bir içecek olmuştur. Peki dökme çaydan sonra poşet çay ne zaman bulundu?' },
-      { type: 'h2', text: 'Poşet çay' },
+      { type: 'p', text: '14 Mayıs 1896’da Archibald Vernon Smith, çayı suya atılacak kesede paketlemek için İngiliz başvurusu yaptı. UK Tea & Infusions Association, New Yorklu tüccar Thomas Sullivan’ın yaklaşık 1908’de numuneleri ipek keselerde gönderdiğini anlatır.' },
+      { type: 'h2', text: 'Poşet çay ne zaman ve nasıl yayıldı?' },
       { type: 'p', text: 'Çay günlük hayatta çok tüketildiği için daha pratik ve kısa sürede hazırlanan yöntemler arandı. Poşet çay kolay taşınmasının yanında kısa sürede demlenmesiyle çokça tercih edilir.' },
-      { type: 'p', text: 'Poşet çayın patenti ilk kez 1896’da A. V. Smith tarafından alındı. İngilizler çayı geleneksel yöntemle demlemeyi savunduğu için Smith’in buluşu başarısız sayıldı.' },
-      { type: 'p', text: 'Sekiz yıl sonra, 1904’te New York’ta bir kahve tüccarı olan Thomas Sullivan çay ticaretine girdi. İşleri iyi gitmeyince tasarruf için çay numunelerini müşterilerine ipek keseler içinde göndermeye başladı. Müşteriler keseyi kesip çayı dökmek yerine keseyi olduğu gibi suya attı ve çayı ipek kesede istemeye başladı.' },
-      { type: 'p', text: 'ABD’de çok sevilen poşet çay hızla yayıldı; 1930’da ipeğin maliyeti artınca kese kâğıda dönüştü. İngiltere’ye gelişi yaklaşık elli yıl sonra oldu ve geldiği andan itibaren sıkça kullanılmaya başlandı.' },
+      { type: 'p', text: 'GB189610343A başvurusu 14 Mayıs 1896’da yapıldı ve 10 Nisan 1897’de yayımlandı. Başlık, çayın doğrudan suya atılacak keselerde paketlenmesini tarif eder. Bu kayıt, tek poşet için sık anılan 1896 tarihidir; daha erken demleme kapları da vardır.' },
+      { type: 'p', text: 'UK Tea & Infusions Association’ın anlattığına göre Thomas Sullivan yaklaşık 1908’de müşterilerine çay numunelerini küçük ipek keselerde göndermeye başladı. Bazı müşteriler keseyi boşaltmak yerine demliğe olduğu gibi attı. Association bu anlatıyı kaza olarak aktarır; çağdaş bir kayıt göstermez. Sullivan daha sonra gazlı bez keseler geliştirdi.' },
+      { type: 'p', text: 'Aynı kaynağa göre poşetler 1920’lerde ticari üretime geçti; önce gazlı bez, sonra kâğıt kullanıldı. İngiltere’de poşet çayın yaygın kullanımı 1950’lerde başladı.' },
       { type: 'p', text: 'Esçay’ın süzen poşet çayları da Karadeniz’in yüksek rakımlı bahçelerinden toplanan aynı yapraktan işlenir.' },
     ],
+    sources: [sources.patentTeaPacket, sources.teaBagHistory],
   },
   {
     slug: 'siyah-cay-demlemenin-puf-noktalari',
@@ -96,8 +103,8 @@ export const posts: Post[] = [
     excerpt: 'Kaliteli yaprak, kokusuz saklama, porselen ya da cam demlik ve taze içme suyu: iyi demin dört şartı.',
     teas: [{ slug: 'karadeniz', why: 'Gün boyu demlikte durmaya alışkın evin çayı.' }],
     body: [
-      { type: 'p', text: 'Siyah çay demlemek ülkemizde en önemli konulardan biridir. Sabah kahvaltısıyla başlayan çay gün boyu devam eder. Çay iyi demlenmediğinde tadı bozulur, istenmeyen bir lezzet ortaya çıkar. Bu yüzden demlemenin birkaç püf noktası vardır.' },
-      { type: 'h2', text: 'Nelere dikkat etmeli?' },
+      { type: 'p', text: 'Siyah çay demlerken kaliteli yaprak, kokusuz saklama, porselen ya da cam demlik ve taze içme suyu gerekir. Çay iyi demlenmezse tadı bozulur.' },
+      { type: 'h2', text: 'Siyah çay demlerken nelere dikkat edilmeli?' },
       { type: 'h3', text: 'Kaliteli çay kullanın' },
       { type: 'p', text: 'Kullandığınız çay kaliteli değilse lezzetli bir çay demlemeniz pek mümkün olmaz.' },
       { type: 'h3', text: 'Çayı uygun koşullarda saklayın' },
@@ -118,16 +125,16 @@ export const posts: Post[] = [
     image: '/yolculuk/topla-1.jpg',
     imageMobile: '/yolculuk/topla-1-k.jpg',
     alt: 'Karadeniz bahçelerinde çay hasadı',
-    excerpt: 'Hasat edilmeyen çay on altı metrelik ağaç olur; Türkiye’de çayı 1924’te Karadeniz’de Zihni Derin yetiştirdi.',
+    excerpt: 'Doğal koşullarda çay bitkisi 5–15 metreye uzar; Türkiye’de ilk yaş çay hasadı ve kuru çay üretimi 1938’de yapıldı.',
     teas: [{ slug: 'karadeniz', why: 'Yazıda andığımız, kışı kar altında geçen bahçelerin çayı.' }],
     body: [
-      { type: 'p', text: 'Siyah çay Türkiye’de en çok tüketilen çay çeşididir. Lezzetli, yoğun kıvamlı çayı günün her anında içmeye bayılırız. Çay tiryakilerinin bile bilmediği on bilgi:' },
+      { type: 'p', text: 'FAO Ecocrop kaydına göre çay bitkisi doğal koşullarda 5–15 metreye uzar; tarlada genellikle 1–2 metreye budanır. Türkiye’de ilk yaş çay hasadı ve kuru çay üretimi, ÇAYKUR tarihçesine göre 1938’de yapıldı. On bilgi aşağıda; kaynaklı olanlar sonda işaretlidir.' },
       {
         type: 'ol',
         items: [
-          'Çay bitkisi hasat edilmediğinde büyümeye devam eder ve on altı metrelik bir çay ağacına dönüşür.',
+          'FAO Ecocrop, Camellia sinensis bitkisinin doğal koşullarda 5–15 metreye ulaştığını, tarlada ise genellikle 1–2 metreye budandığını yazar.',
           'Dünyada sudan sonra en çok tüketilen içecek çaydır; yeşil çayın payı yalnızca yüzde üçtür.',
-          'Çayın babası sayılan Zihni Derin 1924’te Karadeniz’de çay üretimini başardı. Daha önce Türkiye’de çay üretilmiyordu.',
+          'ÇAYKUR tarihçesine göre 1924’te 407 sayılı kanun kabul edildi ve çay üretimi çalışmalarını Zihni Derin yürüttü. İlk yaş çay hasadı ve kuru çay üretimi 1938’de gerçekleşti.',
           'Doğu toplumları yaklaşık beş bin yıldır çay içiyor; Avrupalılar dört yüz yıldır.',
           'Çay bardağının ince belli olmasının başlıca nedeni, sıcak çayın eli yakmadan tutulabilmesidir.',
           'Türkiye’de yetişen çayın bu kadar lezzetli olmasının en önemli nedeni kışın kar altında kalmasıdır. Kar yaprağa doğal bir aroma verir ve onu korur.',
@@ -139,6 +146,7 @@ export const posts: Post[] = [
       },
       { type: 'p', text: 'Kışın kar altında kalan yüksek rakımlı bahçelerden topladığımız Karadeniz’in gerçek çayını siz de deneyin.' },
     ],
+    sources: [sources.faoTeaPlant, sources.caykurHistory, sources.law407],
   },
   {
     slug: 'en-iyi-cay-demleme-10-altin-kural',
@@ -151,7 +159,7 @@ export const posts: Post[] = [
     excerpt: 'Yaprak çay, kaynamadan hemen önce alınan taze su, ısıtılmış demlik ve metal olmayan kap: iyi fincanın on kuralı.',
     teas: [{ slug: 'gold', why: 'İlk kural yaprak çay: elekten çıkan ilk parti, hafif ve tatlı.' }],
     body: [
-      { type: 'p', text: 'Sıcak çayın tatlı aroması bütün duyuları uyandırır. Çay severler hem sağlıklı hem yatıştırıcı olan bu içeceği iyi demlemek ister. Kendinize ve misafirlerinize en iyi fincanı hazırlamak için çay ustası olmanız gerekmez; şu birkaç ipucu çayı hazırlama biçiminizi değiştirecek.' },
+      { type: 'p', text: 'İyi bir fincan için yaprak çay, kaynamadan hemen önce alınan taze su, ısıtılmış demlik ve metal olmayan kap gerekir. On kural aşağıda; çay ustası olmanız gerekmez.' },
       {
         type: 'ol',
         items: [
@@ -183,8 +191,8 @@ export const posts: Post[] = [
       { slug: 'earl-grey', why: 'Azar azar katılan bergamotlu yarısı.' },
     ],
     body: [
-      { type: 'p', text: 'Çay içmeyi seremoni ya da ritüel gibi seven çok müdavim vardır. Bize göre bu, iyi bir harman ya da karışımla çok özel ve güzel hâle gelir.' },
-      { type: 'p', text: 'Siyah çayı harmanlarken en çok tercih ettiğimiz, damak zevkimize de en uygun yöntem Earl Grey ile karıştırmaktır. Böylece bergamot yağının güzelliğini, tatlılığını, kokusunu ve burukluğunu hissedersiniz; aroması da rahatsız edecek kadar baskın olmaz.' },
+      { type: 'p', text: 'Evde harman için bir paket Esçay Gold’u büyük bir kaba boşaltın, bergamotlu Earl Grey’i azar azar katıp karıştırın. Earl Grey bir anda eklenirse karışım homojen olmaz.' },
+      { type: 'p', text: 'Siyah çayı harmanlarken Esçay’ın tercih ettiği yöntem Earl Grey ile karıştırmaktır. Bergamotun kokusu ve burukluğu hissedilir; aroma baskın olmaz.' },
       { type: 'p', text: 'Büyükçe bir kap alıp içine bir paket Esçay Gold’u boşaltın. Sonra siyah çaya renk ve tat vermesi için bergamotlu bir Earl Grey ekleyin. Earl Grey’i azar azar koyup karıştırın; hepsini bir anda eklerseniz karışım yeterince homojen olmaz.' },
       { type: 'p', text: 'Güzel kokulu, aromalı, rengi ve parlaklığıyla göze de hitap eden bir çay içmenin yolu iyi bir harmandan geçer.' },
     ],
@@ -196,23 +204,24 @@ export const posts: Post[] = [
     dateLabel: '25 Ocak 2020',
     image: '/blog/dokme-cayin-puf-noktalari.jpg',
     alt: 'Sıra sıra çay bahçesi',
-    excerpt: 'Bizim siyah dediğimiz çay Çinliler için kırmızıdır; kişi başı tüketimde Türkiye yılda üç buçuk kiloyla ilk sırada.',
-    teas: [{ slug: 'tiryaki', why: 'Yılda üç buçuk kilo içen bir ülkenin aroması en yoğun harmanı.' }],
+    excerpt: 'Bizim siyah dediğimiz çay Çinliler için kırmızıdır; TEPGE’nin Temmuz 2024 raporuna göre kişi başı kuru çay tüketimi 3,5–4 kg’dır.',
+    teas: [{ slug: 'tiryaki', why: 'Kişi başı kuru çay tüketiminde önde olan bir ülkenin aroması en yoğun harmanı.' }],
     body: [
-      { type: 'p', text: 'Çay içmek ata sporlarımızdan biridir. Yanında çekirdek çitlemek gibi sevdiğimiz başka etkinlikler de vardır. Uzun dost sohbetlerinde üzerine konuşabileceğiniz birkaç ilginç bilgi:' },
+      { type: 'p', text: 'Bizim siyah dediğimiz çay Çinliler için kırmızıdır; onlar demlenmiş hâli adlandırır, biz kuru yaprağı. TEPGE’nin Temmuz 2024 piyasa raporuna göre Türkiye’de kişi başına kuru çay tüketimi 3,5–4 kg’dır ve ülke kişi başı tüketimde dünya birincisidir. Aşağıda sohbete konu olacak birkaç bilgi var.' },
       {
         type: 'ol',
         items: [
           'Bizim siyah çay dediğimiz Çinliler için kırmızı çaydır. Biz çayın kuru hâlini adlandırırız, onlar demlenmiş hâlini.',
           'Dünyanın en pahalı çay servisi Hong Kong’daki Ritz-Carlton otelinde yapılır; kişi başı yaklaşık dokuz bin dolardır.',
-          'Suyun ardından dünyada en çok tüketilen ikinci içecek çaydır. Yıllık kişi başı tüketimde Türkiye üç buçuk kilogramla ilk sıradadır.',
-          'Poşet çay 1904’te ABD’de bulundu; o dönemde kimileri bunu saçma ve boş bir icat saydı.',
+          'Suyun ardından dünyada en çok tüketilen ikinci içecek çaydır. TEPGE’nin Temmuz 2024 raporuna göre Türkiye’de kişi başına kuru çay tüketimi 3,5–4 kg’dır ve ülke bu tüketimde dünya birincisidir.',
+          'UK Tea & Infusions Association, poşet çayın Amerika’da geliştiğini ve Thomas Sullivan anlatısını yaklaşık 1908’e bağlar. Bu anlatı kaynakta belgelenmiş bir icat kaydı değildir.',
           'Bir rivayete göre çay içmeye İmparator Shen Nung ile başlandı. Milattan önce 2717’de ateşin önünde su ısıtırken rüzgârla ağaçtan düşen birkaç yaprak suya karıştı.',
           'Dünyanın en pahalı çayı Çin’de Da Hong Pao bitkisinden yapılır; bir demliği on bin dolara mal olur.',
           'İngilizlerin beş çayı, Bedford Düşesi Anna Maria’nın uzun yemek aralarında bastıramadığı açlığından doğdu.',
         ],
       },
     ],
+    sources: [sources.tepgeTea2024],
   },
 ]
 

@@ -1,6 +1,8 @@
 import ArtPhoto from '@/components/ui/ArtPhoto'
+import Sources from '@/components/seo/Sources'
 import { factory } from '@/data/about'
 import { contact } from '@/data/content'
+import { sources } from '@/data/sources'
 
 /**
  * Fabrika: metin ve adres solda, üç kare sağda (hat geniş, koli ve sevkiyat
@@ -17,7 +19,12 @@ export default function Factory() {
             {factory.title}
           </h2>
           <p className="mt-5 text-[clamp(1.2rem,1.6vw,1.4rem)] leading-[1.45] font-medium">{factory.lead}</p>
+          <blockquote className="mt-5 max-w-[46ch] border-l-2 border-brand pl-4 text-[1.05rem] leading-[1.55] text-ink/80">
+            <p>“{factory.quote.text}”</p>
+            <footer className="mt-2 text-[0.95rem] text-ink/60">{factory.quote.cite}</footer>
+          </blockquote>
           <p className="mt-5 max-w-[46ch] text-[1.125rem] leading-[1.65] text-ink/75">{factory.body}</p>
+          <Sources items={[sources.haber61Factory]} />
           <address className="mt-8 text-[1.125rem] leading-[1.6] not-italic">
             <span className="block font-semibold">{contact.company}</span>
             {factorySite.address.map((line) => (

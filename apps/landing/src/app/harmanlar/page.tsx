@@ -8,9 +8,10 @@ import BlendsHeader from '@/components/blends/BlendsHeader'
 import BlendSpreads from '@/components/blends/BlendSpreads'
 import BlendCompare from '@/components/blends/BlendCompare'
 import Brew from '@/components/blends/Brew'
+import BlendFaq from '@/components/blends/BlendFaq'
 import Shelf from '@/components/sections/Shelf'
 import JsonLd from '@/components/seo/JsonLd'
-import { blends, brew, page } from '@/data/blends'
+import { blendFaq, blends, brew, page } from '@/data/blends'
 import { breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
@@ -62,12 +63,25 @@ export default function BlendsPage() {
           })),
         }}
       />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          url: `${siteUrl()}/harmanlar#harman-sss`,
+          mainEntity: blendFaq.items.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        }}
+      />
       <SkipLink />
       <Navbar tone="ink" />
       <main id="icerik">
         <BlendsHeader />
         <BlendSpreads />
         <BlendCompare />
+        <BlendFaq />
         <Brew />
         <Shelf />
       </main>

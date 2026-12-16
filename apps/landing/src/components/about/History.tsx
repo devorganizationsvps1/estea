@@ -1,4 +1,5 @@
 import ArtPhoto from '@/components/ui/ArtPhoto'
+import Sources from '@/components/seo/Sources'
 import { history } from '@/data/content'
 
 /* Her döneme yaprağın yolculuğundaki renk sırasından bir disk. */
@@ -50,6 +51,11 @@ export default function History() {
             })}
           </ol>
         </div>
+        <blockquote className="mt-12 max-w-[62ch] border-l-2 border-amber pl-4 text-[1.05rem] leading-[1.55] text-ink/80">
+          <p>“{history.quote.text}”</p>
+          <footer className="mt-2 text-[0.95rem] text-ink/60">{history.quote.cite}</footer>
+        </blockquote>
+        <Sources items={history.sources} />
       </div>
     </section>
   )

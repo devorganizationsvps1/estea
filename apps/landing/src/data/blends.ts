@@ -5,6 +5,7 @@
  * Sıra ana sayfadaki koleksiyonla aynı.
  */
 import { shopProduct } from '@/lib/site'
+import { sources } from './sources'
 import type { Tone } from './content'
 
 export type Blend = {
@@ -40,7 +41,7 @@ export const page = {
 }
 
 export const compare = {
-  title: 'Dördü yan yana',
+  title: 'Dört harmanın farkı',
   rows: [
     { key: 'yaprak', term: 'Yaprak' },
     { key: 'elek', term: 'Elek' },
@@ -63,6 +64,27 @@ export const brew = {
   ],
   note: 'Açılan paketi ağzı kapalı, serin ve kokusuz bir yerde saklayın; çay yaprağı çevresindeki kokuyu çeker.',
   link: { label: 'Demleme yazısını okuyun', href: '/blog/siyah-cay-demlemenin-puf-noktalari' },
+}
+
+/** Harmanlar sayfası SSS: karşılaştırma ve demleme soruları. */
+export const blendFaq = {
+  title: 'Harmanlar hakkında sorular',
+  /** İlk Hasat mayıs sorusunun hasat takvimi. Harman farkları markanın ürün tanımıdır. */
+  sources: [sources.caykurHarvest],
+  items: [
+    {
+      q: 'Gold ile Tiryaki arasındaki fark nedir?',
+      a: 'Gold, elekten çıkan ilk partidir; sürgünün ilk iki yaprağından üretilir, hafif ve tatlıdır. Tiryaki elek altının ince yaprağıdır; aroması en yoğun harmandır. İkisi de aynı yüksek Karadeniz bahçesinden gelir.',
+    },
+    {
+      q: 'İlk Hasat ne zaman toplanır?',
+      a: 'İlk Hasat mayıs ayındaki ilk toplamadan gelir. Kışı kar altında geçiren Trabzon bahçelerinin iki buçuk yapraklı sürgününden üretilir; buruk, sert ve yoğun demlidir.',
+    },
+    {
+      q: 'Hangi Esçay harmanı hafif içimlidir?',
+      a: 'Gold Karadeniz hafif ve tatlı içimlidir; burukluğu azdır. Karadeniz normal koyulukta, yumuşak içimli ev çayıdır. İlk Hasat ve Tiryaki daha yoğun dem verir.',
+    },
+  ] as const,
 }
 
 export const blends: Blend[] = [

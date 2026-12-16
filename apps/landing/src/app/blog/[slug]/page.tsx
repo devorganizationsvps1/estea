@@ -12,6 +12,7 @@ import PostCard from '@/components/blog/PostCard'
 import PostTeas from '@/components/blog/PostTeas'
 import { blogPage, postBySlug, posts } from '@/data/posts'
 import JsonLd from '@/components/seo/JsonLd'
+import Sources from '@/components/seo/Sources'
 import { absoluteUrl, breadcrumbGraph, pageMetadata, siteUrl } from '@/lib/seo'
 
 type Params = { params: Promise<{ slug: string }> }
@@ -63,6 +64,12 @@ export default async function PostPage({ params }: Params) {
           mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
           author: { '@id': `${siteUrl()}/#organization` },
           publisher: { '@id': `${siteUrl()}/#organization` },
+          ...(post.sources?.length
+            ? {
+                dateModified: '2026-12-16',
+                citation: post.sources.map((source) => source.href),
+              }
+            : {}),
         }}
       />
       <SkipLink />
@@ -88,6 +95,7 @@ export default async function PostPage({ params }: Params) {
               <div className="lg:col-span-8">
                 <div className="max-w-[62ch]" data-reveal>
                   <PostBody blocks={post.body} />
+                  {post.sources ? <Sources items={post.sources} /> : null}
                 </div>
                 <div className="mt-12">
                   <Btn href="/blog" variant="garden">

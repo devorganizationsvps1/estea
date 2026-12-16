@@ -4,6 +4,7 @@ import PhotoSet from '@/components/ui/PhotoSet'
 import { doodles } from '@/components/ui/Doodles'
 import VerbMark from '@/components/ui/VerbMark'
 import FactList from '@/components/ui/FactList'
+import Sources from '@/components/seo/Sources'
 
 /* Disc colour per step, fresh leaf to tavşan kanı, as in the Manifesto facts. */
 const discs = ['bg-leaf text-ink', 'bg-olive text-cream', 'bg-gold text-ink', 'bg-amber text-cream', 'bg-brand text-cream', 'bg-brand-dark text-cream']
@@ -34,6 +35,9 @@ export default function Journey() {
             {journey.title}
           </h2>
           <p className="mx-auto mt-5 max-w-[60ch] text-[1.1rem] leading-[1.55] text-ink/75 sm:text-[1.2rem]">{journey.lead}</p>
+          <div className="mx-auto max-w-[60ch] text-left">
+            <Sources items={journey.sources} />
+          </div>
         </header>
 
         {/* The six steps at a glance in the site's own idiom: a brand-coloured disc with a line doodle, the verb and its sentence. The discs run the leaf's colours in order. */}

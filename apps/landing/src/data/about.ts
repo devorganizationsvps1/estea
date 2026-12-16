@@ -12,10 +12,14 @@ export const aboutPage = {
   cta: { label: 'Harmanları görün', href: '/harmanlar' },
 }
 
-/** Fabrika: bahçeden fabrikaya aynı gün, hat, sevkiyat. İddialar fotoğraf brief'indeki karelerle sınırlı. */
+/** Fabrika: bahçeden fabrikaya aynı gün, hat, sevkiyat. Rakım ve kapasite 2021 söyleşisinden. */
 export const factory = {
-  title: 'Bahçenin içindeki fabrika',
-  lead: 'Fabrika Hayrat’ta, Karadeniz’in en yüksek rakımlı çay bölgesinde. Günde 150 ton yaş çay işler; toplanan yaprak bekletilmeden hatta girer, paketlenen çay aynı gün yola çıkar.',
+  title: 'Esçay fabrikası Hayrat’ta',
+  lead: 'Esçay fabrikası Hayrat’ta, 650 metre rakımda. 24 Ekim 2021 tarihli Haber61 söyleşisinde yönetim kurulu başkanı Yasin Sönmez, günde ortalama 150 ton yaş çay işleme kapasitesi olduğunu söyledi.',
+  quote: {
+    text: 'Fabrikamız, sahilden 22 kilometre uzaklıkta ve 650 metre rakımda bulunuyor.',
+    cite: 'Yasin Sönmez, Yönetim Kurulu Başkanı, Haber61, 24 Ekim 2021',
+  },
   body: 'Üretimin her adımı tek çatı altında: yaprak soldurulur, kıvrılır, kurutulur ve elenir; her parti tadımdan geçer, ölçüyü tutmayan harmana girmez. Onaylanan çay ışık, hava ve nemden koruyan paketlere konur ve kolilenir. Bahçeler kışı kar altında geçirir; kar yemiş çay denir.',
   photos: [
     { src: '/hakkimizda/uretim-hatti.jpg', mobile: '/hakkimizda/uretim-hatti-k.jpg', alt: 'Üretim hattında bantlardan akan taze çay yaprağı', caption: 'Taze yaprak hatta.' },
