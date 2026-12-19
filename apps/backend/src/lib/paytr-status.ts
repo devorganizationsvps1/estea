@@ -34,7 +34,19 @@ export type PaytrStatusResult =
       /** PayTR test kartıyla yapılmış işlem (yanıtta test_mode=1). Alan yoksa false. */
       test_mode: boolean
     }
-  | { ok: false; merchant_oid: string; message: string }
+  | {
+      ok: false
+      merchant_oid: string
+      message: string
+      /**
+       * PayTR "004 merchant_oid ile basarili odeme bulunamadi": sorgu geçerli, bu numarayla
+       * ödeme yok. Bekleyen (müşterinin vazgeçtiği) deneme için beklenen yanıt; hata değil.
+       */
+      not_paid?: boolean
+    }
+
+/** PayTR durum sorgusunda "bu numarayla başarılı ödeme yok" hata kodu. */
+export const PAYTR_STATUS_NOT_PAID_ERR = "004"
 
 const num = (v: unknown) => {
   const n = Number(String(v ?? "").replace(",", "."))
@@ -44,10 +56,12 @@ const str = (v: unknown) => (v == null || v === "" ? null : String(v))
 
 export function parsePaytrStatus(merchantOid: string, json: Record<string, unknown>): PaytrStatusResult {
   if (json.status !== "success") {
+    const errNo = String(json.err_no ?? "").trim()
     return {
       ok: false,
       merchant_oid: merchantOid,
       message: [json.err_no, json.err_msg].filter(Boolean).join(" ") || "PayTR durum sorgusu başarısız",
+      ...(errNo && errNo.padStart(3, "0") === PAYTR_STATUS_NOT_PAID_ERR ? { not_paid: true } : {}),
     }
   }
   const raw = Array.isArray(json.returns) ? (json.returns as Record<string, unknown>[]) : []

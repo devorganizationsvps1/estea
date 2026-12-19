@@ -33,6 +33,14 @@ describe("paytr-status", () => {
     })
   })
 
+  it("004 (başarılı ödeme yok) not_paid işaretlenir, diğer hatalar işaretlenmez", () => {
+    const n = parsePaytrStatus("N", { status: "error", err_no: "004", err_msg: "merchant_oid ile basarili odeme bulunamadi" })
+    expect(n).toMatchObject({ ok: false, not_paid: true, message: "004 merchant_oid ile basarili odeme bulunamadi" })
+    expect(parsePaytrStatus("N", { status: "error", err_no: 4, err_msg: "x" })).toMatchObject({ not_paid: true })
+    const other = parsePaytrStatus("E", { status: "error", err_no: "005", err_msg: "bulunamadi" })
+    expect(other.ok === false && other.not_paid).toBeFalsy()
+  })
+
   it("token id+oid+salt ile üretilir ve form gönderilir", async () => {
     process.env.PAYTR_MERCHANT_ID = "1"
     process.env.PAYTR_MERCHANT_KEY = "k"

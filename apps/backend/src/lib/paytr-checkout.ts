@@ -655,7 +655,10 @@ export async function pollPaytrCheckoutNow(
     await update(container, checkout.id, { last_polled_at: now })
     const status = await (deps.query ?? queryPaytrStatus)(checkout.merchant_oid)
     if (!status.ok) {
-      logger.warn(`[paytr-checkout] anlık sorgu başarısız oid=${checkout.merchant_oid}: ${status.message}`)
+      // 004: ödeme yok (müşteri henüz ödemedi) — beklenen yanıt, log yok.
+      if (!status.not_paid) {
+        logger.warn(`[paytr-checkout] anlık sorgu başarısız oid=${checkout.merchant_oid}: ${status.message}`)
+      }
       return
     }
     // Ödenmemiş ya da panelden iade edilmiş: karar reconcile'da.
@@ -806,7 +809,11 @@ export async function reconcilePaytrCheckouts(
       const status = await query(row.merchant_oid)
       await update(container, row.id, { last_polled_at: now })
       if (!status.ok) {
-        logger.error(`[paytr-checkout] durum sorgusu başarısız oid=${row.merchant_oid}: ${status.message}`)
+        // 004: bu numarayla ödeme yok — vazgeçilen deneme için beklenen yanıt. Gerçek
+        // hatalar (kimlik, IP yetkisi, ağ) kırmızı kalsın diye error yazılmaz.
+        if (!status.not_paid) {
+          logger.error(`[paytr-checkout] durum sorgusu başarısız oid=${row.merchant_oid}: ${status.message}`)
+        }
         continue
       }
       if (!(status.payment_amount > 0)) continue
