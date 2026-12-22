@@ -40,7 +40,7 @@ const SLIDES: HeroSlide[] = [
     alt: "Sahnede yan yana dört Es Çay Karadeniz çayı paketi: Gold, Geleneksel, Tiryaki ve İlk Hasat",
     focus: "50% 55%",
     tab: "Harmanlar",
-    place: "top",
+    place: "bottom",
     title: "Her damağa ayrı bir harman",
     lead: "Gold, Tiryaki, İlk Hasat ve Karadeniz; aynı yapraktan, farklı karakterde dört siyah çay.",
     cta: { label: "Siyah çayları incele", href: categoryPath("siyah-cay") },

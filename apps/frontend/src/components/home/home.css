@@ -161,6 +161,31 @@
     margin-top: 1rem;
   }
 
+  /* Altta ortada: noktaların üstünde, yazı ve buton ortalı. */
+  [data-place="bottom"] .hero-slider__scrim {
+    background: linear-gradient(0deg, rgb(15 17 19 / 0.82) 0%, rgb(15 17 19 / 0.5) 30%, rgb(15 17 19 / 0) 55%);
+  }
+
+  [data-place="bottom"] .hero-slider__copy {
+    top: auto;
+    bottom: 3.5rem;
+    transform: none;
+    text-align: center;
+  }
+
+  [data-place="bottom"] .hero-slider__title {
+    max-width: none;
+  }
+
+  [data-place="bottom"] .hero-slider__lead {
+    max-width: none;
+    margin: 0.5rem auto 0;
+  }
+
+  [data-place="bottom"] .hero-slider__cta {
+    margin-top: 1rem;
+  }
+
   [data-place="top-right"] .hero-slider__scrim {
     background: linear-gradient(200deg, rgb(15 17 19 / 0.66) 0%, rgb(15 17 19 / 0.4) 30%, rgb(15 17 19 / 0) 55%);
   }

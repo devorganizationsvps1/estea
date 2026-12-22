@@ -21,9 +21,9 @@ export type HeroSlide = {
   tab: string
   /**
    * Masaüstünde metnin görseldeki boş alana oturduğu yer (mobilde hep altta).
-   * left: solda ortada · top: üstte ortada · top-right: sağ üstte.
+   * left: solda ortada · top: üstte ortada · top-right: sağ üstte · bottom: altta ortada.
    */
-  place?: "left" | "top" | "top-right"
+  place?: "left" | "top" | "top-right" | "bottom"
   /** Telefonda metnin yeri: mobil görselin boş kalan üst ya da alt bandı. */
   mobilePlace?: "top" | "bottom"
 }
