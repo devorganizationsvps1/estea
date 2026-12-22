@@ -191,13 +191,27 @@
   }
 
   [data-place="top-right"] .hero-slider__copy {
-    top: clamp(1.75rem, 6%, 3.5rem);
+    top: clamp(1.25rem, 4%, 2.5rem);
     transform: none;
-    padding-left: 54%;
+    /* Siyah paketin sağından başlar: metin pakete ve kolinin üstüne binmez. */
+    padding-left: 66%;
+    padding-right: var(--page-gutter);
+  }
+
+  [data-place="top-right"] .hero-slider__title {
+    max-width: 16ch;
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
   }
 
   [data-place="top-right"] .hero-slider__lead {
-    max-width: 40ch;
+    max-width: 30ch;
+    margin-top: 0.625rem;
+    font-size: clamp(0.875rem, 1vw, 1rem);
+    line-height: 1.5;
+  }
+
+  [data-place="top-right"] .hero-slider__cta {
+    margin-top: 1rem;
   }
 
   /* Kapı önündeki koli: metin dar tutulur ki koliye binmesin. */
