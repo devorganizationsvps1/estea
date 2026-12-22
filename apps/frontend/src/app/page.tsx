@@ -52,7 +52,7 @@ const SLIDES: HeroSlide[] = [
     alt: "Fabrika ve çay bahçeleri önünde bantta Es Çay paketleri, sevkiyat kolisi ve yüklenen kargo aracı",
     focus: "40% 55%",
     tab: "Fabrikamız",
-    place: "top-right",
+    place: "bottom",
     title: "Kendi fabrikamız, bahçelerin içinde",
     lead: "Yaprak Hayrat / Trabzon’daki fabrikamızda soldurulur, kıvrılır, tadımdan geçer ve paketlenir.",
     cta: { label: "Bizi tanıyın", href: LANDING_LINKS.about, info: true },
