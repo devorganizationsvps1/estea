@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Text, toast } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { formatDateTime } from "../lib/dates"
@@ -67,7 +68,7 @@ export const ExchangePanel = ({
         `/admin/orders/${orderId}?fields=id,*returns,*returns.metadata,*returns.items,fulfillments.id,fulfillments.canceled_at,fulfillments.shipped_at,fulfillments.delivered_at,fulfillments.data,items.id,items.title,items.variant_title,items.detail.delivered_quantity,items.detail.return_requested_quantity,items.detail.return_received_quantity,items.detail.return_dismissed_quantity`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<{
         order?: {
           returns?: ReturnRow[]
@@ -82,7 +83,7 @@ export const ExchangePanel = ({
     enabled: Boolean(orderId) && mode !== null,
     queryFn: async () => {
       const res = await fetch(`/admin/orders/${orderId}/exchange`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return (await res.json()) as { items: OptionsItem[] }
     },
   })
@@ -106,7 +107,7 @@ export const ExchangePanel = ({
       setMode(null)
       refresh()
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(friendlyError((err as Error)?.message))
     } finally {
       setBusy(null)
     }

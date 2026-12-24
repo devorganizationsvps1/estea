@@ -1,4 +1,5 @@
 import { Button, IconButton, Text, toast } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { XMark } from "@medusajs/icons"
 import { useRef, useState } from "react"
 
@@ -12,7 +13,7 @@ async function upload(files: File[]): Promise<Photo[]> {
   for (const f of files) form.append("files", f)
   const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body: form })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(json?.message))
   return ((json?.files || []) as { url?: string }[]).filter((f) => f.url).map((f) => ({ url: String(f.url) }))
 }
 
@@ -42,7 +43,7 @@ export function PhotoUpload({
     try {
       onChange([...photos, ...(await upload(files))])
     } catch (error) {
-      toast.error(`Fotoğraf yüklenemedi: ${(error as Error).message}`)
+      toast.error(`Fotoğraf yüklenemedi: ${friendlyError((error as Error)?.message)}`)
     } finally {
       setBusy(false)
       if (inputRef.current) inputRef.current.value = ""

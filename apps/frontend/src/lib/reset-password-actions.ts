@@ -1,6 +1,7 @@
 "use server"
 
 import { FetchError } from "@medusajs/js-sdk"
+import { errMessage, rawErrMessage } from "./auth/errors"
 import {
   AUTH_PASSWORD_MIN_LENGTH,
   authPasswordTooShortMessage,
@@ -19,20 +20,10 @@ export type RequestResetResult =
   | { ok: true; message: string }
   | { ok: false; message: string }
 
-function errMessage(e: unknown, fallback: string) {
-  if (e instanceof FetchError) {
-    return e.message.trim() || fallback
-  }
-  if (e && typeof e === "object" && "message" in e) {
-    const m = (e as { message?: unknown }).message
-    if (typeof m === "string" && m.trim()) return m
-  }
-  return fallback
-}
 
 function mapUpdateError(e: unknown): ResetPasswordResult {
   const status = e instanceof FetchError ? e.status : undefined
-  const message = errMessage(e, "")
+  const message = rawErrMessage(e)
 
   if (
     status === 401 ||
@@ -51,7 +42,7 @@ function mapUpdateError(e: unknown): ResetPasswordResult {
     return {
       ok: false,
       code: "validation",
-      message: message || authPasswordTooShortMessage(),
+      message: errMessage(e, authPasswordTooShortMessage()),
     }
   }
 

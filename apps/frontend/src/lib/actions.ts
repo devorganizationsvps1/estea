@@ -1,6 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
+import { isTechnicalMessage } from "./auth/errors"
 import {
   CART_FIELDS,
   clearCartIdCookie,
@@ -194,7 +195,16 @@ export async function addToCartAction(
       }
     }
 
-    return { ok: false, message }
+    // Sunucunun İngilizce / teknik metni müşteriye gösterilmez.
+    if (/inventory|stock/i.test(message)) {
+      return { ok: false, message: "Bu üründen istediğiniz adette stok yok." }
+    }
+    return {
+      ok: false,
+      message: isTechnicalMessage(message)
+        ? "Sepete eklenirken bir hata oluştu. Lütfen tekrar deneyin."
+        : message,
+    }
   }
 }
 

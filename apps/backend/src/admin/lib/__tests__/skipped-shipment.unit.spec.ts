@@ -14,6 +14,6 @@ describe("gönderi aç: atlanan sonuç başarı diye gösterilmez", () => {
   })
 
   it("bilinmeyen sebep ham hâliyle gösterilir", () => {
-    expect(skippedShipmentMessage({ ok: true, skipped: "x" })).toBe("Gönderi açılmadı: x")
+    expect(skippedShipmentMessage({ ok: true, skipped: "x" })).toBe("Gönderi açılmadı.")
   })
 })

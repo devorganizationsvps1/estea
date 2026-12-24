@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { InlineConfirm, type ConfirmSpec } from "../components/inline-confirm"
 import { formatDateTime } from "../lib/dates"
 import { formatTL } from "../lib/money"
@@ -54,7 +55,7 @@ function statusBadge(
     case "skipped":
       return { label: "Atlandı", color: "grey" }
     case "draft_dryrun":
-      return { label: "Deneme taslağı, resmi değil", color: "orange" }
+      return { label: "Taslak, resmi değil", color: "orange" }
     case "manual_required":
       return { label: "Paraşüt'ten elle kesilecek", color: "orange" }
     default:
@@ -80,7 +81,7 @@ const ParasutInvoiceWidget = () => {
         `/admin/orders/${orderId}?fields=id,metadata`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<OrderPayload>
     },
   })
@@ -100,7 +101,7 @@ const ParasutInvoiceWidget = () => {
       )
       const body = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(body?.message || `HTTP ${res.status}`)
+        throw new Error(friendlyError(body?.message))
       }
       return body as {
         ok: boolean
@@ -112,16 +113,16 @@ const ParasutInvoiceWidget = () => {
       if (body.meta?.status === "issued") {
         setRetryMsg(body.skipped ? "Zaten kesilmiş." : "Fatura kesildi.")
       } else if (body.meta?.status === "draft_dryrun") {
-        setRetryMsg("Deneme modu: Paraşüt'te taslak açıldı, resmileştirilmedi.")
+        setRetryMsg("Paraşüt'te taslak açıldı; resmi fatura henüz kesilmedi.")
       } else if (body.meta?.status === "error" || body.meta?.status === "unknown") {
-        setRetryMsg(`Hata: ${body.meta.error || "bilinmiyor"}`)
+        setRetryMsg(friendlyError(body.meta.error, "Fatura kesilemedi. Yeniden deneyin; düzelmezse teknik sorumluya haber verin."))
       } else {
-        setRetryMsg(`Durum: ${body.meta?.status || "?"}`)
+        setRetryMsg("İşlem tamamlandı.")
       }
       void qc.invalidateQueries({ queryKey: ["escay-order-parasut", orderId] })
     },
     onError: (err) => {
-      setRetryMsg(err instanceof Error ? err.message : String(err))
+      setRetryMsg(err instanceof Error ? friendlyError(err.message) : friendlyError())
     },
   })
 
@@ -201,7 +202,7 @@ const ParasutInvoiceWidget = () => {
             ) : null}
             {inv.error ? (
               <Text size="small" className="text-ui-fg-error">
-                {inv.error}
+                {friendlyError(inv.error, "Fatura kesilemedi. Yeniden deneyin; düzelmezse teknik sorumluya haber verin.")}
               </Text>
             ) : null}
             {typeof inv.retry_count === "number" && inv.retry_count > 0 ? (
@@ -297,7 +298,7 @@ const ParasutInvoiceWidget = () => {
                 ) : null}
                 {r.error ? (
                   <Text size="small" className="text-ui-fg-error">
-                    {r.error}
+                    {friendlyError(r.error, "Fatura kesilemedi. Yeniden deneyin; düzelmezse teknik sorumluya haber verin.")}
                   </Text>
                 ) : null}
               </div>

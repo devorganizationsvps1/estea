@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../../lib/friendly-error"
 import { formatTL } from "../../lib/money"
 import { ArrowUturnLeft } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Table, Text } from "@medusajs/ui"
@@ -76,7 +77,7 @@ const ReturnsPage = () => {
     queryKey: ["escay-returns"],
     queryFn: async () => {
       const res = await fetch(`/admin/escay-returns`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<ReturnsResponse>
     },
   })

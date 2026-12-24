@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { formatDateTime } from "../lib/dates"
 import { Badge, Button, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -37,7 +38,7 @@ const BankTransferWidget = () => {
     enabled: Boolean(orderId),
     queryFn: async () => {
       const res = await fetch(`/admin/orders/${orderId}/bank-transfer`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<BankTransferState>
     },
   })
@@ -49,7 +50,7 @@ const BankTransferWidget = () => {
         credentials: "include",
       })
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(body?.message))
       return body as BankTransferState
     },
     onSuccess: () => {
@@ -61,7 +62,7 @@ const BankTransferWidget = () => {
         window.setTimeout(() => void qc.invalidateQueries(), ms)
       }
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) => toast.error(friendlyError(err.message)),
   })
 
   if (!orderId || !data?.is_bank_transfer) return null

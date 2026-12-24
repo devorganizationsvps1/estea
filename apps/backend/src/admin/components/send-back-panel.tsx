@@ -1,4 +1,5 @@
 import { Badge, Button, Input, Label, Text, toast } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 
@@ -55,7 +56,7 @@ export function SendBackPanel({
     queryKey: ["escay-send-back-carrier"],
     queryFn: async () => {
       const res = await fetch(`/admin/returns/${returnId}/send-back`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return (await res.json()) as { carrier: { code: string; name: string } | null }
     },
     staleTime: 5 * 60_000,
@@ -70,7 +71,7 @@ export function SendBackPanel({
         body: JSON.stringify(body),
       })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(json?.message))
       return json as { send_back: SendBackMeta }
     },
     onSuccess: (json, body) => {
@@ -89,7 +90,7 @@ export function SendBackPanel({
       onChanged()
     },
     onError: (err: Error) => {
-      toast.error(err.message)
+      toast.error(friendlyError(err.message))
       void qc.invalidateQueries({ queryKey: ["escay-ops-events"] })
     },
   })
@@ -277,7 +278,7 @@ export function SendBackPanel({
                   try {
                     await printSendBackLabel(returnId)
                   } catch (error) {
-                    toast.error(`Etiket alınamadı: ${(error as Error).message}`)
+                    toast.error(`Etiket alınamadı: ${friendlyError((error as Error)?.message)}`)
                   } finally {
                     setPrinting(false)
                   }

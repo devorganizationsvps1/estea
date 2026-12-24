@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../../lib/friendly-error"
 import { ArrowPath } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Table, Text, Textarea } from "@medusajs/ui"
 import { useMutation } from "@tanstack/react-query"
@@ -58,7 +59,7 @@ async function postReconcile(rows: Row[], apply: boolean) {
     body: JSON.stringify({ rows, apply }),
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(json?.message))
   return json as { apply: boolean; results: Result[] }
 }
 
@@ -125,7 +126,7 @@ const ReconcilePage = () => {
         >
           Uygula ({actionable})
         </Button>
-        {run.error ? <Text size="small" className="text-ui-fg-error">{(run.error as Error).message}</Text> : null}
+        {run.error ? <Text size="small" className="text-ui-fg-error">{friendlyError((run.error as Error)?.message)}</Text> : null}
       </div>
 
       <InlineConfirm spec={confirm} onClose={() => setConfirm(null)} />
@@ -164,7 +165,7 @@ const ReconcilePage = () => {
                     </div>
                   </Table.Cell>
                   <Table.Cell>
-                    <Text size="xsmall">{r.error || r.message}</Text>
+                    <Text size="xsmall">{r.error ? friendlyError(r.error) : r.message}</Text>
                   </Table.Cell>
                 </Table.Row>
               )

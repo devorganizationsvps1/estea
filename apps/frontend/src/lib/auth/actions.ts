@@ -15,7 +15,7 @@ import {
   membershipConsentMetadata,
 } from "./constants"
 import { MEMBERSHIP_TERMS } from "../legal"
-import { errMessage } from "./errors"
+import { errMessage, rawErrMessage } from "./errors"
 import {
   clearAuthToken,
   clearVerifyToken,
@@ -90,15 +90,17 @@ async function tryRequestVerificationMail(
     })
     return { ok: true, alreadySent: !!response.already_sent }
   } catch (e) {
-    const message = errMessage(e, "")
+    const message = rawErrMessage(e)
     const rateLimited = /rate_limit|too many|çok fazla|429/i.test(message)
     return {
       ok: false,
       rateLimited,
       message: rateLimited
         ? "Çok fazla doğrulama talebi. Lütfen birkaç dakika sonra “Tekrar gönder” ile deneyin."
-        : message ||
-          "Doğrulama maili gönderilemedi. “Tekrar gönder” ile tekrar deneyin.",
+        : errMessage(
+            e,
+            "Doğrulama maili gönderilemedi. “Tekrar gönder” ile tekrar deneyin."
+          ),
     }
   }
 }
@@ -244,7 +246,7 @@ export async function registerAction(input: {
       { Authorization: `Bearer ${registerToken}` }
     )
   } catch (e) {
-    const message = errMessage(e, "")
+    const message = rawErrMessage(e)
     if (/already|exists|duplicate|identity/i.test(message)) {
       return {
         ok: false,
@@ -253,7 +255,7 @@ export async function registerAction(input: {
     }
     return {
       ok: false,
-      message: message || "Kayıt oluşturulamadı. Lütfen tekrar deneyin.",
+      message: errMessage(e, "Kayıt oluşturulamadı. Lütfen tekrar deneyin."),
     }
   }
 
@@ -369,7 +371,7 @@ export async function resendVerificationAction(input?: {
         "Yeni doğrulama bağlantısı gönderildi. En son gelen maildeki bağlantıyı kullanın.",
     }
   } catch (e) {
-    const message = errMessage(e, "")
+    const message = rawErrMessage(e)
     if (/rate_limit|too many|çok fazla/i.test(message)) {
       return {
         ok: false,
@@ -379,7 +381,7 @@ export async function resendVerificationAction(input?: {
     }
     return {
       ok: false,
-      message: message || "Doğrulama maili gönderilemedi. Lütfen tekrar deneyin.",
+      message: errMessage(e, "Doğrulama maili gönderilemedi. Lütfen tekrar deneyin."),
     }
   }
 }
@@ -406,7 +408,7 @@ export async function confirmEmailVerificationAction(
       authHeader
     )
   } catch (e) {
-    const message = errMessage(e, "")
+    const message = rawErrMessage(e)
     if (/expired|süresi/i.test(message)) {
       return {
         ok: false,
@@ -425,7 +427,7 @@ export async function confirmEmailVerificationAction(
     }
     return {
       ok: false,
-      message: message || "Doğrulama başarısız. Lütfen tekrar deneyin.",
+      message: errMessage(e, "Doğrulama başarısız. Lütfen tekrar deneyin."),
     }
   }
 

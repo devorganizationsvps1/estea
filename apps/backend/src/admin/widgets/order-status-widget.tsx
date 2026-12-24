@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { Button, Checkbox, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams } from "react-router-dom"
@@ -50,7 +51,7 @@ async function postJson(url: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(json?.message))
   return json
 }
 
@@ -85,7 +86,7 @@ const OrderStatusWidget = () => {
         `/admin/orders/${orderId}?fields=id,status,metadata,*payment_collections,*fulfillments,*fulfillments.labels,*fulfillments.data`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<OrderPayload>
     },
     refetchInterval: (query) => {
@@ -103,7 +104,7 @@ const OrderStatusWidget = () => {
     enabled: Boolean(orderId),
     queryFn: async () => {
       const res = await fetch(`/admin/orders/${orderId}/fulfillment`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<FulfillmentState>
     },
   })
@@ -130,7 +131,7 @@ const OrderStatusWidget = () => {
       setTrackingUrl("")
       refresh()
     },
-    onError: (err: Error) => toast.error(err.message || "Güncelleme başarısız"),
+    onError: (err: Error) => toast.error(friendlyError(err.message, "Güncelleme başarısız")),
   })
 
   const openShipment = useMutation({
@@ -142,7 +143,7 @@ const OrderStatusWidget = () => {
       refresh()
     },
     onError: (e: Error) => {
-      toast.error(e.message, { duration: 60000 })
+      toast.error(friendlyError(e.message), { duration: 60000 })
       refresh()
     },
   })
@@ -153,7 +154,7 @@ const OrderStatusWidget = () => {
       toast.success("Gönderi yeniden açıldı. Etiketi yeniden yazdırın.")
       refresh()
     },
-    onError: (e: Error) => toast.error(e.message, { duration: 60000 }),
+    onError: (e: Error) => toast.error(friendlyError(e.message), { duration: 60000 }),
   })
 
   const attach = useMutation({
@@ -170,7 +171,7 @@ const OrderStatusWidget = () => {
       setAttachTracking("")
       refresh()
     },
-    onError: (e: Error) => toast.error(e.message, { duration: 60000 }),
+    onError: (e: Error) => toast.error(friendlyError(e.message), { duration: 60000 }),
   })
 
   const cancelMut = useMutation({
@@ -193,7 +194,7 @@ const OrderStatusWidget = () => {
       refresh()
     },
     onError: (err: Error) => {
-      toast.error(err.message || "İptal edilemedi", { duration: 60000 })
+      toast.error(friendlyError(err.message, "İptal edilemedi"), { duration: 60000 })
       refresh()
     },
   })
@@ -252,7 +253,7 @@ const OrderStatusWidget = () => {
       // Etiket basılınca sipariş "Hazırlandı" olur.
       refresh()
     } catch (err) {
-      toast.error((err as Error).message || "Etiket alınamadı")
+      toast.error(friendlyError((err as Error)?.message) || "Etiket alınamadı")
     } finally {
       setPrinting(null)
     }
@@ -306,7 +307,7 @@ const OrderStatusWidget = () => {
       nextAction === "prepare"
         ? g?.carrier_configured
           ? `Bu siparişin gönderisi ${g.carrier?.name || "kargo firması"} üzerinde açık değil. Elle gönderiyorsanız adımları buradan işaretleyin.`
-          : "Kargo firması bağlı değil. Paketi hazırlayın, kargo etiketini firmanın panelinden alın."
+          : "Paketi hazırlayın; hazır olunca Hazırlandı olarak işaretleyin."
         : nextAction === "ship"
           ? "Paketi kargoya verince işaretleyin; müşteriye kargo maili gider."
           : "Paket müşteriye ulaşınca işaretleyin.",

@@ -1,4 +1,5 @@
 import { Badge, Button, Container, Heading, Text } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { formatDateTime } from "../lib/dates"
 import { useQuery } from "@tanstack/react-query"
 import { Link, useNavigate } from "react-router-dom"
@@ -42,7 +43,7 @@ const money = (n?: number | null, cur?: string | null) =>
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: "include" })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError())
   return res.json() as Promise<T>
 }
 

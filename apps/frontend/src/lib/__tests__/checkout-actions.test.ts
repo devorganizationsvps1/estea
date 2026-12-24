@@ -328,7 +328,7 @@ describe("completeCheckoutAction", () => {
     h.sdk.client.fetch.mockRejectedValue(new Error("register failed"))
     expect(await completeCheckoutAction({ iframeToken: "tok_abcdefgh123" })).toEqual({
       ok: false,
-      message: "register failed",
+      message: "Sipariş tamamlanamadı.",
     })
     expect(h.redirect).not.toHaveBeenCalled()
   })

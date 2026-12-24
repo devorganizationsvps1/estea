@@ -1,6 +1,7 @@
 "use server"
 
 import { cookies, headers } from "next/headers"
+import { errMessage, isTechnicalMessage, rawErrMessage } from "@/lib/auth/errors"
 import { redirect } from "next/navigation"
 import {
   CHECKOUT_CART_FIELDS,
@@ -52,14 +53,6 @@ import {
 export type AddressInput = CheckoutAddressInput
 
 export type { ActionResult }
-
-function errMessage(e: unknown, fallback: string) {
-  if (e && typeof e === "object" && "message" in e) {
-    const m = (e as { message?: unknown }).message
-    if (typeof m === "string" && m.trim()) return m
-  }
-  return fallback
-}
 
 /** PayTR get-token için müşteri IP'si: Traefik'in yazdığı X-Real-Ip önce (XFF ilk girdisi istemciden gelebilir). */
 async function clientIpForPaytr(): Promise<string | undefined> {
@@ -273,7 +266,7 @@ export async function saveCheckoutContactAction(input: {
   }
 
   function promoErrorMessage(e: unknown): string {
-    const raw = errMessage(e, "")
+    const raw = rawErrMessage(e)
     const lower = raw.toLowerCase()
     if (
       /not found|invalid|expired|inactive|does not apply|ineligible|no promotion/i.test(
@@ -283,7 +276,7 @@ export async function saveCheckoutContactAction(input: {
     ) {
       return "İndirim kodu geçersiz veya bu sepete uygulanamıyor."
     }
-    if (raw) return raw
+    if (raw && !isTechnicalMessage(raw)) return raw
     return "İndirim kodu uygulanamadı."
   }
 
@@ -669,7 +662,7 @@ export async function restorePendingCheckoutCartAction(): Promise<
         )
       } catch (e) {
         // Completed-cart race: recreate once
-        const msg = errMessage(e, "")
+        const msg = rawErrMessage(e)
         if (/already completed|completed/i.test(msg)) {
           await clearCartIdCookie()
           cart = await createCart()

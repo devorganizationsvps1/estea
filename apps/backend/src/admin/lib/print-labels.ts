@@ -8,12 +8,14 @@
  * docs/DHL-APIZONE.md → "Etiket baskısı (ZPL)"). "ZPL indir" her kipte dosyayı indirir.
  */
 
+import { friendlyError } from "./friendly-error"
+
 async function errorMessage(res: Response): Promise<string> {
   try {
     const json = await res.json()
-    return json?.message || `HTTP ${res.status}`
+    return friendlyError(json?.message)
   } catch {
-    return `HTTP ${res.status}`
+    return friendlyError()
   }
 }
 

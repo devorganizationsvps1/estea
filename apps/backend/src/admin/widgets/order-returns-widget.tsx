@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { formatDateTime } from "../lib/dates"
 import { TriangleRightMini } from "@medusajs/icons"
 import { Badge, Container, Heading, Text } from "@medusajs/ui"
@@ -29,7 +30,7 @@ const OrderReturnsWidget = () => {
         `/admin/orders/${orderId}?fields=id,*returns,*returns.metadata,*returns.items,items.id,items.title,items.variant_title,items.detail.delivered_quantity,items.detail.return_requested_quantity,items.detail.return_received_quantity,items.detail.return_dismissed_quantity`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<{
         order?: {
           returns?: ReturnRow[]

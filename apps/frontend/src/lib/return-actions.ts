@@ -1,6 +1,7 @@
 "use server"
 
 import { authHeaders } from "@/lib/auth/session"
+import { isTechnicalMessage } from "./auth/errors"
 import { sdk } from "@/lib/medusa"
 import type {
   ReturnReason,
@@ -27,7 +28,7 @@ function errorMessage(err: unknown): string {
       if (/not found|404/i.test(e.message)) {
         return "Sipariş bulunamadı, bilgileri kontrol edin."
       }
-      return e.message
+      if (!isTechnicalMessage(e.message)) return e.message
     }
   }
   return "İade talebi oluşturulamadı. Lütfen tekrar deneyin."

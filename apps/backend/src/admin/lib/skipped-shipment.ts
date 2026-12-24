@@ -15,5 +15,5 @@ const SKIPPED_TEXT: Record<string, string> = {
 export function skippedShipmentMessage(result: unknown): string | null {
   const skipped = (result as { skipped?: unknown } | null)?.skipped
   if (typeof skipped !== "string" || !skipped) return null
-  return SKIPPED_TEXT[skipped] || `Gönderi açılmadı: ${skipped}`
+  return SKIPPED_TEXT[skipped] || "Gönderi açılmadı."
 }

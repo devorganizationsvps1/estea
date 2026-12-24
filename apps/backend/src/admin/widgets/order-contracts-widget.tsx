@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { formatDateTime } from "../lib/dates"
 import { Badge, Button, Container, Heading, Text } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -37,7 +38,7 @@ const OrderContractsWidget = () => {
       const res = await fetch(`/admin/orders/${orderId}?fields=id,metadata`, {
         credentials: "include",
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       const body = (await res.json()) as {
         order?: { metadata?: { contracts?: ContractsMeta; legal_accepted_at?: string; source?: string } | null }
       }
@@ -52,14 +53,14 @@ const OrderContractsWidget = () => {
         credentials: "include",
       })
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(body?.message))
       return body as { skipped?: string }
     },
     onSuccess: (body) => {
       setMsg(body.skipped ? "Zaten oluşturulmuş." : "Oluşturuldu.")
       void qc.invalidateQueries({ queryKey: ["escay-order-contracts", orderId] })
     },
-    onError: (err) => setMsg(err instanceof Error ? err.message : String(err)),
+    onError: (err) => setMsg(err instanceof Error ? friendlyError(err.message) : friendlyError()),
   })
 
   if (!orderId) return null

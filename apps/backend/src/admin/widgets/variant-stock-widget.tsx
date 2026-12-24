@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { Badge, Button, Container, Heading, Input, Text, toast } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -32,7 +33,7 @@ type VariantPayload = {
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: "include" })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError())
   return res.json() as Promise<T>
 }
 
@@ -95,7 +96,7 @@ const VariantStockWidget = () => {
         body: JSON.stringify({ stocked_quantity: input.stocked }),
       })
       const body = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(body?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(body?.message))
       return input
     },
     onSuccess: (input) => {
@@ -103,7 +104,7 @@ const VariantStockWidget = () => {
       setAmounts((a) => ({ ...a, [`${input.itemId}:${input.locationId}`]: "" }))
       void qc.invalidateQueries()
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(friendlyError(e.message)),
   })
 
   const firstItem = itemsQ.data?.[0]

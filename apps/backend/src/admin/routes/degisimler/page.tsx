@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../../lib/friendly-error"
 import { ArrowPath } from "@medusajs/icons"
 import { Badge, Button, Checkbox, Container, Heading, Table, Text, toast } from "@medusajs/ui"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -58,7 +59,7 @@ const ExchangesPage = () => {
     queryKey: ["escay-exchanges"],
     queryFn: async () => {
       const res = await fetch(`/admin/escay-exchanges`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<Resp>
     },
   })
@@ -80,7 +81,7 @@ const ExchangesPage = () => {
       setSelected(new Set())
       refetch()
     } catch (err) {
-      toast.error((err as Error).message || "Etiket alınamadı")
+      toast.error(friendlyError((err as Error)?.message) || "Etiket alınamadı")
     } finally {
       setBusy(null)
     }
@@ -100,7 +101,7 @@ const ExchangesPage = () => {
       toast.success("Yeni ürünün gönderisi açıldı")
       void qc.invalidateQueries({ queryKey: ["escay-exchanges"] })
     } catch (err) {
-      toast.error((err as Error).message)
+      toast.error(friendlyError((err as Error)?.message))
     } finally {
       setBusy(null)
     }
@@ -128,7 +129,7 @@ const ExchangesPage = () => {
                     {r.error === EXCHANGE_NOTHING_ACCEPTED ? (
                       <div className="txt-compact-small text-ui-fg-error">Önce iade teslim alınmalı. Değişimi açıp Paket geldi düğmesinden teslim alın.</div>
                     ) : r.error ? (
-                      <div className="txt-compact-small text-ui-fg-error">{r.error}</div>
+                      <div className="txt-compact-small text-ui-fg-error">{friendlyError(r.error, "Değişim gönderisi açılamadı. Değişimi açıp yeniden deneyin.")}</div>
                     ) : null}
       </>
     )

@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../../lib/friendly-error"
 import { ChartBar } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Input, Select, Table, Tabs, Text } from "@medusajs/ui"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
@@ -129,7 +130,7 @@ function formatDay(day: string): string {
 
 async function fetchStats(params: Record<string, string>): Promise<Stats> {
   const res = await fetch(`/admin/sales-stats?${new URLSearchParams(params).toString()}`, { credentials: "include" })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError())
   return res.json()
 }
 

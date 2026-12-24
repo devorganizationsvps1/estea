@@ -1,6 +1,7 @@
 /** Admin — olay kaydı ortak tipler ve etiketler (backend src/lib/ops-events.ts ile aynı türler). */
 
 import { formatDateTime } from "./dates"
+import { friendlyError } from "./friendly-error"
 
 export type OpsEvent = {
   id: string
@@ -106,7 +107,7 @@ export async function fetchOpsEvents(params: Record<string, string | number | un
   const qs = new URLSearchParams()
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== "") qs.set(k, String(v))
   const res = await fetch(`/admin/ops-events?${qs.toString()}`, { credentials: "include" })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError())
   return res.json() as Promise<{ events: OpsEvent[]; count: number; limit: number; offset: number }>
 }
 

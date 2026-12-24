@@ -1,4 +1,5 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../lib/friendly-error"
 import { Badge, Button, Checkbox, Container, Heading, Select, Text, toast } from "@medusajs/ui"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -208,7 +209,7 @@ const OrderBulkLabelsWidget = () => {
         `/admin/orders?fields=${FIELDS}&order=-created_at&limit=${LIST_LIMIT}`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<{ orders: ListOrder[] }>
     },
   })
@@ -278,7 +279,7 @@ const OrderBulkLabelsWidget = () => {
       if (!count) toast.warning("Seçilen siparişlerde DHL etiketi (ZPL) yok.")
       refetch()
     } catch (err) {
-      toast.error((err as Error).message || "ZPL alınamadı")
+      toast.error(friendlyError((err as Error)?.message) || "ZPL alınamadı")
     } finally {
       setBusy(null)
     }
@@ -293,7 +294,7 @@ const OrderBulkLabelsWidget = () => {
       // "Etiket yazdırıldı" rozetleri güncellensin.
       refetch()
     } catch (err) {
-      toast.error((err as Error).message || "Etiketler alınamadı")
+      toast.error(friendlyError((err as Error)?.message) || "Etiketler alınamadı")
     } finally {
       setBusy(null)
     }
@@ -328,7 +329,7 @@ const OrderBulkLabelsWidget = () => {
         })
         if (!res.ok) {
           const body = await res.json().catch(() => ({}))
-          throw new Error(body?.message || `HTTP ${res.status}`)
+          throw new Error(friendlyError(body?.message))
         }
         done++
         // Tekrar tıklanınca aynı gönderi yeniden açılmasın; hatalılar seçili kalır.
@@ -338,7 +339,7 @@ const OrderBulkLabelsWidget = () => {
           return next
         })
       } catch (err) {
-        failed.push(`#${order.display_id ?? order.id}: ${(err as Error).message}`)
+        failed.push(`#${order.display_id ?? order.id}: ${friendlyError((err as Error)?.message)}`)
       }
     }
     setBusy(null)
@@ -380,11 +381,11 @@ const OrderBulkLabelsWidget = () => {
         })
         if (!res.ok) {
           const body = await res.json().catch(() => ({}))
-          throw new Error(body?.message || `HTTP ${res.status}`)
+          throw new Error(friendlyError(body?.message))
         }
         done++
       } catch (err) {
-        failed.push(`#${order.display_id ?? order.id}: ${(err as Error).message}`)
+        failed.push(`#${order.display_id ?? order.id}: ${friendlyError((err as Error)?.message)}`)
       }
     }
     setBusy(null)

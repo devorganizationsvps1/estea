@@ -1,4 +1,5 @@
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, RadioGroup, Select, Text, toast } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
 import { formatDateTime } from "../lib/dates"
@@ -110,7 +111,7 @@ async function acceptItems(
     }),
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(json?.message))
   return json as { partial?: boolean }
 }
 
@@ -128,7 +129,7 @@ function useCarrierCodeAvailable(returnId: string) {
     queryKey: ["escay-return-code-renew", returnId],
     queryFn: async () => {
       const res = await fetch(`/admin/returns/${returnId}/return-code/renew`, { credentials: "include" })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return (await res.json()) as { available: boolean; reason: string | null }
     },
     staleTime: 60_000,
@@ -225,7 +226,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
         `/admin/orders/${orderId}?fields=id,shipping_total,*items,*returns,*returns.metadata,*returns.items`,
         { credentials: "include" }
       )
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError())
       return res.json() as Promise<{
         order?: {
           shipping_total?: number | null
@@ -275,14 +276,14 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
         body: JSON.stringify({ code: input.code }),
       })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(json?.message))
       return json as { email?: string }
     },
     onSuccess: (json) => {
       toast.success(`İade kodu ${json.email || "müşteriye"} gönderildi`)
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: Error) => toast.error(friendlyError(err.message)),
   })
 
 
@@ -293,7 +294,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
         credentials: "include",
       })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(json?.message))
       return json as { code?: string; email?: string }
     },
     onSuccess: (json) => {
@@ -301,7 +302,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
     onError: (err: Error) => {
-      toast.error(`İade kodu alınamadı: ${err.message}`)
+      toast.error(`İade kodu alınamadı: ${friendlyError(err.message)}`)
       // Eski kod iptal edilip yenisi açılamadıysa panel "gönderildi" göstermesin diye tazele.
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
@@ -319,10 +320,10 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
         }),
       })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(json?.message))
       return json as { mode: "card" | "manual" | "exchange"; amount: number; shipping_amount: number; shipping_included: boolean }
     },
-    onError: (err: Error) => toast.error(`İade tutarı hesaplanamadı: ${err.message}`),
+    onError: (err: Error) => toast.error(`İade tutarı hesaplanamadı: ${friendlyError(err.message)}`),
   })
 
   const receiveMut = useMutation({
@@ -338,7 +339,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       void qc.invalidateQueries()
       for (const ms of [3000, 8000, 15000]) window.setTimeout(() => void qc.invalidateQueries(), ms)
     },
-    onError: (err: Error) => toast.error(`Teslim alınamadı: ${err.message}`),
+    onError: (err: Error) => toast.error(`Teslim alınamadı: ${friendlyError(err.message)}`),
   })
 
   const retryMut = useMutation({
@@ -349,7 +350,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(json?.paytr_refund?.error || json?.message || `HTTP ${res.status}`)
+        throw new Error(friendlyError(json?.paytr_refund?.error || json?.message))
       }
       return json
     },
@@ -358,7 +359,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
     onError: (err: Error) => {
-      toast.error(`Para iadesi yine başarısız: ${err.message}`)
+      toast.error(`Para iadesi yine başarısız: ${friendlyError(err.message)}`)
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
   })
@@ -378,7 +379,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(json?.message || `HTTP ${res.status}`)
+        throw new Error(friendlyError(json?.message))
       }
       return json as { return_code?: { state: "none" | "manual" | "canceled" | "failed"; code: string | null } }
     },
@@ -394,7 +395,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
       qc.invalidateQueries({ queryKey: ["escay-order-returns", orderId] })
     },
     onError: (err: Error) => {
-      toast.error(err.message || "Reddetme başarısız")
+      toast.error(friendlyError(err.message, "Reddetme başarısız"))
     },
   })
 
@@ -407,14 +408,14 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
         body: JSON.stringify({}),
       })
       const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+      if (!res.ok) throw new Error(friendlyError(json?.message))
       return json
     },
     onSuccess: () => {
       toast.success("İade talebi iptal edildi")
       void qc.invalidateQueries()
     },
-    onError: (err: Error) => toast.error(err.message || "İptal edilemedi"),
+    onError: (err: Error) => toast.error(friendlyError(err.message, "İptal edilemedi")),
   })
 
   if (!orderId) return null
@@ -782,7 +783,7 @@ export const ReturnPanel = ({ orderId, returnId }: { orderId: string; returnId?:
                   <>
                     <Text size="small" className="text-ui-fg-error">
                       {formatTL(r.metadata.paytr_refund.amount ?? 0)}{" "}
-                      iade edilemedi: {r.metadata.paytr_refund.error || "bilinmiyor"}
+                      iade edilemedi: {friendlyError(r.metadata.paytr_refund.error, "ödeme kuruluşu işlemi tamamlamadı")}
                     </Text>
                     <Button
                       variant="secondary"

@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { friendlyError } from "../../lib/friendly-error"
 import { DocumentText } from "@medusajs/icons"
 import { Badge, Button, Container, Heading, Text } from "@medusajs/ui"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -35,7 +36,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   })
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(body?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(body?.message))
   return body as T
 }
 
@@ -82,8 +83,8 @@ const ParasutPage = () => {
       <div className="flex flex-col gap-1">
         <Heading level="h1">Paraşüt bağlantısı</Heading>
         <Text size="small" className="text-ui-fg-subtle">
-          Fatura ve stok Paraşüt üzerinden. Bağlantıyı Paraşüt'te bu iş için açılmış
-          entegrasyon kullanıcısıyla kurun; bir kez yapılır, sistem kendisi yeniler.
+          Fatura ve stok Paraşüt üzerinden yürür. Bağlantıyı Paraşüt'te bu iş için açılmış
+          kullanıcıyla kurun; bir kez yapılır, sonrasında kendiliğinden yenilenir.
         </Text>
       </div>
 
@@ -94,7 +95,7 @@ const ParasutPage = () => {
       ) : result === "hata" ? (
         <div className="rounded-md border border-ui-border-error p-3">
           <Text size="small" className="text-ui-fg-error">
-            Bağlantı kurulamadı: {resultMessage || "bilinmeyen hata"}
+            {friendlyError(resultMessage, "Bağlantı kurulamadı. Yeniden deneyin; düzelmezse teknik sorumluya haber verin.")}
           </Text>
         </div>
       ) : null}
@@ -102,7 +103,7 @@ const ParasutPage = () => {
       {isLoading ? <Text size="small">Yükleniyor…</Text> : null}
       {error ? (
         <Text size="small" className="text-ui-fg-error">
-          {error instanceof Error ? error.message : String(error)}
+          {error instanceof Error ? friendlyError(error.message) : friendlyError()}
         </Text>
       ) : null}
 
@@ -110,53 +111,66 @@ const ParasutPage = () => {
         <div className="divide-y divide-ui-border-base">
           <Row label="Durum">
             {!live ? (
-              <Badge size="2xsmall" color="orange">Deneme modu (kimlikler girilmemiş)</Badge>
+              <Badge size="2xsmall" color="orange">Kurulum tamamlanmadı</Badge>
             ) : auth?.connected ? (
               <Badge size="2xsmall" color="green">Bağlı</Badge>
             ) : auth?.stale ? (
-              <Badge size="2xsmall" color="red">Yeniden bağlanın (istemci ya da ortam değişti)</Badge>
+              <Badge size="2xsmall" color="red">Yeniden bağlanın</Badge>
             ) : (
               <Badge size="2xsmall" color="red">Bağlı değil</Badge>
             )}
             {cfg.dryRun ? (
-              <Badge size="2xsmall" color="orange" className="ml-2">Taslak modu: e-belge kesilmez</Badge>
+              <Badge size="2xsmall" color="orange" className="ml-2">Taslak modu: resmi fatura kesilmez</Badge>
             ) : null}
-          </Row>
-          <Row label="Ortam">
-            <Text size="small">{cfg.env === "prod" ? "Canlı (id.parasut.com)" : "Staging (id-staging.parasut.com)"}</Text>
-          </Row>
-          <Row label="Firma no">
-            <Text size="small" className="font-mono">{cfg.companyId || "—"}</Text>
-          </Row>
-          <Row label="Geri dönüş adresi">
-            <Text size="small" className="font-mono">{cfg.redirectUri}</Text>
-            <Text size="xsmall" className="text-ui-fg-subtle">
-              Paraşüt başvurusunda kayıtlı adresle birebir aynı olmalı.
-            </Text>
           </Row>
           {auth?.connectedAt ? (
             <Row label="Bağlandı">
               <Text size="small">{formatDateTime(auth.connectedAt)}</Text>
             </Row>
           ) : null}
-          {auth?.lastRefreshedAt ? (
-            <Row label="Son yenileme">
-              <Text size="small">{formatDateTime(auth.lastRefreshedAt)}</Text>
-            </Row>
-          ) : null}
-          {auth?.refreshExpiresAt ? (
-            <Row label="Kullanılmazsa düşer">
-              <Text size="small">{formatDateTime(auth.refreshExpiresAt)}</Text>
-            </Row>
-          ) : null}
           {auth?.lastError ? (
-            <Row label="Son hata">
-              <Text size="small" className="text-ui-fg-error">{auth.lastError}</Text>
-              {auth.lastErrorAt ? (
-                <Text size="xsmall" className="text-ui-fg-subtle">{formatDateTime(auth.lastErrorAt)}</Text>
-              ) : null}
+            <Row label="Son deneme">
+              <Text size="small" className="text-ui-fg-error">
+                Bağlantı yenilenemedi. Yeniden bağlanın; düzelmezse teknik sorumluya haber verin.
+              </Text>
             </Row>
           ) : null}
+          {/* Kurulum bilgisi günlük işte gerekmez; ops-events sayfasındaki açılım kalıbı. */}
+          <details className="py-3 text-ui-fg-subtle">
+            <summary className="cursor-pointer txt-compact-small">Teknik ayrıntı</summary>
+            <div className="divide-y divide-ui-border-base">
+              <Row label="Ortam">
+                <Text size="small">{cfg.env === "prod" ? "Canlı (id.parasut.com)" : "Staging (id-staging.parasut.com)"}</Text>
+              </Row>
+              <Row label="Firma no">
+                <Text size="small" className="font-mono">{cfg.companyId || "—"}</Text>
+              </Row>
+              <Row label="Geri dönüş adresi">
+                <Text size="small" className="font-mono">{cfg.redirectUri}</Text>
+                <Text size="xsmall" className="text-ui-fg-subtle">
+                  Paraşüt başvurusunda kayıtlı adresle birebir aynı olmalı.
+                </Text>
+              </Row>
+              {auth?.lastRefreshedAt ? (
+                <Row label="Son yenileme">
+                  <Text size="small">{formatDateTime(auth.lastRefreshedAt)}</Text>
+                </Row>
+              ) : null}
+              {auth?.refreshExpiresAt ? (
+                <Row label="Kullanılmazsa düşer">
+                  <Text size="small">{formatDateTime(auth.refreshExpiresAt)}</Text>
+                </Row>
+              ) : null}
+              {auth?.lastError ? (
+                <Row label="Son hata">
+                  <Text size="small" className="text-ui-fg-error">{auth.lastError}</Text>
+                  {auth.lastErrorAt ? (
+                    <Text size="xsmall" className="text-ui-fg-subtle">{formatDateTime(auth.lastErrorAt)}</Text>
+                  ) : null}
+                </Row>
+              ) : null}
+            </div>
+          </details>
         </div>
       ) : null}
 
@@ -192,7 +206,7 @@ const ParasutPage = () => {
           </div>
           {connect.error ? (
             <Text size="small" className="text-ui-fg-error">
-              {connect.error instanceof Error ? connect.error.message : String(connect.error)}
+              {connect.error instanceof Error ? friendlyError(connect.error.message) : friendlyError()}
             </Text>
           ) : null}
           <InlineConfirm spec={confirm} loading={disconnect.isPending} onClose={() => setConfirm(null)} />

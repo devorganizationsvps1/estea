@@ -1,4 +1,5 @@
 import { Button, Input, Select, Text, Textarea } from "@medusajs/ui"
+import { friendlyError } from "../lib/friendly-error"
 import { useState } from "react"
 
 export type ExchangeFormChoice = { variant_id: string; title: string; sku?: string | null; available: number | null }
@@ -140,6 +141,6 @@ export async function postJson(path: string, body?: unknown) {
     body: JSON.stringify(body ?? {}),
   })
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(json?.message || `HTTP ${res.status}`)
+  if (!res.ok) throw new Error(friendlyError(json?.message))
   return json
 }
