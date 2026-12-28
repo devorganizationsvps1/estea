@@ -131,9 +131,12 @@ export default function Footer() {
       {/* Band 3 — legal */}
       <div className="border-t border-cream/15">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-[0.85rem] text-cream/70 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <p>
-            © {year} {contact.company} Tüm hakları saklıdır.
-          </p>
+          <div>
+            <p>
+              © {year} {contact.company} Tüm hakları saklıdır.
+            </p>
+            <p className="mt-1 text-[0.78rem]">Powered by 593</p>
+          </div>
           <ul className="flex flex-wrap gap-x-6 sm:gap-y-2">
             {legalLinks.map((link) => (
               <li key={link.href}>

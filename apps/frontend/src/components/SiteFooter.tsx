@@ -118,9 +118,12 @@ export async function SiteFooter() {
 
       <div className="site-footer__bar">
         <div className="site-footer__inner site-footer__bar-row">
-          <p>
-            © {year} {COMPANY.legalName}
-          </p>
+          <div className="site-footer__credit">
+            <p>
+              © {year} {COMPANY.legalName}
+            </p>
+            <p className="site-footer__powered">Powered by 593</p>
+          </div>
           <ul className="site-footer__legal">
             {LEGAL_PAGES.map((page) => (
               <li key={page.href}>
